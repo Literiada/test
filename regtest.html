@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TEST reguł klasyfikacji – Literiada</title>
+<title>TEST reguł v20.5.8 – Literiada</title>
 <style>body{font:16px system-ui;background:#111;color:#eee;max-width:760px;margin:20px auto;padding:0 12px}
 h1{font-size:20px}button{font:700 16px system-ui;padding:10px 18px;border-radius:8px;border:0;background:#15803d;color:#fff;cursor:pointer}
 table{border-collapse:collapse;width:100%;margin-top:14px}td{border-bottom:1px solid #333;padding:6px 4px;vertical-align:top}
 .ok{color:#4ade80;font-weight:700}.no{color:#f87171;font-weight:700}.sub{color:#aaa;font-size:13px}</style></head>
 <body>
-<h1>Test reguł klasyfikacji (tylko projekt literiada-test)</h1>
+<h1>Test reguł v20.5.8 – dwie kartki (tylko literiada-test)</h1>
 <p class="sub">Strona zapisuje testowe dane do bazy testowej i sprawdza, które zestawy pól reguła <b>klas</b> przyjmuje. Prawdziwa gra nie jest dotykana. Test trwa ok. 1 minuty.</p>
 <button id="go">Start testu</button>
 <p id="st" class="sub"></p>
@@ -26,7 +26,7 @@ const G={
  R:{ra:0,rd:{},rw:{},rm:{},rn:0,rc:0,rx:0},
  X:{f1a:0,f1m:{}}
 };
-const CASES=[['sam nick',[]],['F (Błysk)',['F']],['P (Prokrast.)',['P']],['S (Snajper)',['S']],['F+P',['F','P']],['F+S',['F','S']],['P+S',['P','S']],['F+P+S',['F','P','S']],['F+P+S+R',['F','P','S','R']],['wszystko (jak Radary)',['F','P','S','R','X']],['bez F',['P','S','R','X']],['bez P',['F','S','R','X']],['bez S',['F','P','R','X']]];
+const CASES=[['klas: F+P+1.próba (pełna)','klas',['F','P','X']],['klas2: S+R (pełna)','klas2',['S','R']],['klas: stara pełna kartka – powinna być ODRZUCONA','klas',['F','P','S','R','X']]];
 function row(a,b,c){const tr=document.createElement('tr');tr.innerHTML=`<td>${a}</td><td>${b}</td><td class="sub">${c||''}</td>`;$('tb').appendChild(tr)}
 $('go').onclick=async()=>{$('go').disabled=true;$('tb').innerHTML='';
  try{
@@ -37,9 +37,9 @@ $('go').onclick=async()=>{$('go').disabled=true;$('tb').innerHTML='';
   await F.setDoc(F.doc(db,'players',uid),{nick:'Tester',all:100,days:{[day]:100},dd:{[day]:100},ww:{[wk]:100},mm:{[mon]:100},upd:Date.now(),sts:F.serverTimestamp()});
   await wait(2500);
   let n=0;
-  for(const [name,gs] of CASES){n++;$('st').textContent=`Test ${n}/${CASES.length}: ${name}`;
+  for(const [name,col,gs] of CASES){n++;$('st').textContent=`Test ${n}/${CASES.length}: ${name}`;
    const p={nick:'Tester'};gs.forEach(g=>Object.assign(p,G[g]));p.upd=Date.now();p.sts=F.serverTimestamp();
-   try{await F.setDoc(F.doc(db,'klas',uid),p);row(name,'<span class="ok">PRZYJĘTY</span>','');await wait(2500)}
+   try{await F.setDoc(F.doc(db,col,uid),p);row(name,'<span class="ok">PRZYJĘTY</span>','');await wait(2500)}
    catch(e){row(name,'<span class="no">ODRZUCONY</span>',String(e.code||e.message).slice(0,60));await wait(400)}
   }
   $('st').textContent='Gotowe. Zrób zrzut całej tabeli i wyślij.';
