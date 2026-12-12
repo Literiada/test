@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TEST reguł v21.0 swieta – Literiada</title>
+<title>TEST reguł v21.0 sezon – Literiada</title>
 <style>body{font:16px system-ui;background:#111;color:#eee;max-width:760px;margin:20px auto;padding:0 12px}
 h1{font-size:20px}button{font:700 16px system-ui;padding:10px 18px;border-radius:8px;border:0;background:#15803d;color:#fff;cursor:pointer}
 table{border-collapse:collapse;width:100%;margin-top:14px}td{border-bottom:1px solid #333;padding:6px 4px;vertical-align:top}
 .ok{color:#4ade80;font-weight:700}.no{color:#f87171;font-weight:700}.sub{color:#aaa;font-size:13px}</style></head>
 <body>
-<h1>Test reguł v21.0 – ranking świąteczny (tylko literiada-test)</h1>
-<p class="sub">Strona zapisuje testowe dane do bazy testowej i sprawdza, czy reguła <b>swieta</b> przyjmuje poprawne zapisy i odrzuca błędne. Prawdziwa gra nie jest dotykana. Test trwa ok. 1 minuty.</p>
+<h1>Test reguł v21.0 – sezony, stan po zamknięciu (tylko literiada-test)</h1>
+<p class="sub">Strona zapisuje testowe dane do bazy testowej i sprawdza, czy reguła <b>sezon</b> przyjmuje poprawne zapisy i odrzuca błędne. Prawdziwa gra nie jest dotykana. Test trwa ok. 1 minuty.</p>
 <button id="go">Start testu</button>
 <p id="st" class="sub"></p>
 <table id="tb"></table>
@@ -20,14 +20,14 @@ const d=new Date(),day=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate
 const m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));const wk=m.getFullYear()+'-'+pad(m.getMonth()+1)+'-'+pad(m.getDate());
 const ST=()=>F_.serverTimestamp();let F_;
 const CASES=[
- ['1. Pierwsza bombka (b=1)',()=>({n:'Tester',b:1,t:ST()}),'PRZYJĘTY'],
- ['2. Kolejna bombka (b=2)',()=>({n:'Tester',b:2,t:ST()}),'PRZYJĘTY'],
- ['3. Skok o 10 (b=12)',()=>({n:'Tester',b:12,t:ST()}),'ODRZUCONY'],
- ['4. Cofnięcie (b=1)',()=>({n:'Tester',b:1,t:ST()}),'ODRZUCONY'],
- ['5. Dodatkowe pole (pts)',()=>({n:'Tester',b:3,t:ST(),pts:999}),'ODRZUCONY'],
- ['6. Czas z telefonu zamiast serwera',()=>({n:'Tester',b:3,t:Date.now()}),'ODRZUCONY'],
- ['7. Za długi nick',()=>({n:'X'.repeat(25),b:3,t:ST()}),'ODRZUCONY'],
- ['8. Poprawna kolejna (b=3)',()=>({n:'Tester',b:3,t:ST()}),'PRZYJĘTY']];
+ ['1. Nowy zapis (a=566, b=0)',()=>({n:'Tester',a:566,b:0,t:ST()}),'PRZYJĘTY'],
+ ['2. Punkty 2027 rosną, 2026 bez zmian',()=>({n:'Tester',a:566,b:40,t:ST()}),'PRZYJĘTY'],
+ ['3. Zmiana zamrożonego 2026 (a=600)',()=>({n:'Tester',a:600,b:40,t:ST()}),'ODRZUCONY'],
+ ['4. Dodatkowe pole (x)',()=>({n:'Tester',a:566,b:50,t:ST(),x:1}),'ODRZUCONY'],
+ ['5. Czas z telefonu',()=>({n:'Tester',a:566,b:50,t:Date.now()}),'ODRZUCONY'],
+ ['6. Ujemne punkty',()=>({n:'Tester',a:566,b:-5,t:ST()}),'ODRZUCONY'],
+ ['7. Za długi nick',()=>({n:'X'.repeat(25),a:566,b:50,t:ST()}),'ODRZUCONY'],
+ ['8. Poprawny kolejny zapis (b=60)',()=>({n:'Tester',a:566,b:60,t:ST()}),'PRZYJĘTY']];
 function row(a,b,c){const tr=document.createElement('tr');tr.innerHTML=`<td>${a}</td><td>${b}</td><td class="sub">${c||''}</td>`;$('tb').appendChild(tr)}
 $('go').onclick=async()=>{$('go').disabled=true;$('tb').innerHTML='';
  try{
@@ -36,7 +36,7 @@ $('go').onclick=async()=>{$('go').disabled=true;$('tb').innerHTML='';
   $('st').textContent='Logowanie…';const cr=await U.signInAnonymously(auth);const uid=cr.user.uid;
   F_=F;let n=0;
   for(const [name,mk,exp] of CASES){n++;$('st').textContent=`Test ${n}/${CASES.length}: ${name}`;
-   let got;try{await F.setDoc(F.doc(db,'swieta',uid),mk());got='PRZYJĘTY'}catch(e){got='ODRZUCONY'}
+   let got;try{await F.setDoc(F.doc(db,'sezon',uid),mk());got='PRZYJĘTY'}catch(e){got='ODRZUCONY'}
    row(name,`<span class="${got===exp?'ok':'no'}">${got}</span>`,'oczekiwane: '+exp+(got===exp?' ✔':' ✘ BŁĄD'));await wait(1500)}
   $('st').textContent='Gotowe. Zrób zrzut całej tabeli i wyślij.';
  }catch(e){$('st').textContent='Błąd: '+(e.code||e.message);}
