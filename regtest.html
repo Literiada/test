@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TEST reguł klasyfikacji – Literiada</title>
+<style>body{font:16px system-ui;background:#111;color:#eee;max-width:760px;margin:20px auto;padding:0 12px}
+h1{font-size:20px}button{font:700 16px system-ui;padding:10px 18px;border-radius:8px;border:0;background:#15803d;color:#fff;cursor:pointer}
+table{border-collapse:collapse;width:100%;margin-top:14px}td{border-bottom:1px solid #333;padding:6px 4px;vertical-align:top}
+.ok{color:#4ade80;font-weight:700}.no{color:#f87171;font-weight:700}.sub{color:#aaa;font-size:13px}</style></head>
+<body>
+<h1>Test reguł klasyfikacji (tylko projekt literiada-test)</h1>
+<p class="sub">Strona zapisuje testowe dane do bazy testowej i sprawdza, które zestawy pól reguła <b>klas</b> przyjmuje. Prawdziwa gra nie jest dotykana. Test trwa ok. 1 minuty.</p>
+<button id="go">Start testu</button>
+<p id="st" class="sub"></p>
+<table id="tb"></table>
+<script type="module">
+const B='https://www.gstatic.com/firebasejs/12.18.0/';
+const CFG={apiKey:"AIzaSyDKfrs1BxFswSrQKbfvFrbMVWi0xPqz5B0",authDomain:"literiada-test.firebaseapp.com",projectId:"literiada-test",storageBucket:"literiada-test.firebasestorage.app",messagingSenderId:"695997348935",appId:"1:695997348935:web:5e2698d42a96f5fab18562"};
+const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const pad=n=>String(n).padStart(2,'0');
+const d=new Date(),day=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),mon=day.slice(0,7);
+const m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));const wk=m.getFullYear()+'-'+pad(m.getMonth()+1)+'-'+pad(m.getDate());
+const o=(k,v)=>v?{[k]:v}:{};
+const G={
+ F:{fa:14,fd:o(day,1),fw:o(wk,2),fm:o(mon,10)},
+ P:{pa:4,pd:{},pw:o(wk,2),pm:o(mon,3)},
+ S:{sa:1,sd:{},sw:o(wk,1),sm:o(mon,1)},
+ R:{ra:0,rd:{},rw:{},rm:{},rn:0,rc:0,rx:0},
+ X:{f1a:0,f1m:{}}
+};
+const CASES=[['sam nick',[]],['F (Błysk)',['F']],['P (Prokrast.)',['P']],['S (Snajper)',['S']],['F+P',['F','P']],['F+S',['F','S']],['P+S',['P','S']],['F+P+S',['F','P','S']],['F+P+S+R',['F','P','S','R']],['wszystko (jak Radary)',['F','P','S','R','X']],['bez F',['P','S','R','X']],['bez P',['F','S','R','X']],['bez S',['F','P','R','X']]];
+function row(a,b,c){const tr=document.createElement('tr');tr.innerHTML=`<td>${a}</td><td>${b}</td><td class="sub">${c||''}</td>`;$('tb').appendChild(tr)}
+$('go').onclick=async()=>{$('go').disabled=true;$('tb').innerHTML='';
+ try{
+  const [A,U,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+  const app=A.initializeApp(CFG),auth=U.getAuth(app),db=F.getFirestore(app);
+  $('st').textContent='Logowanie…';const cr=await U.signInAnonymously(auth);const uid=cr.user.uid;
+  $('st').textContent='Zakładam testowego gracza…';
+  await F.setDoc(F.doc(db,'players',uid),{nick:'Tester',all:100,days:{[day]:100},dd:{[day]:100},ww:{[wk]:100},mm:{[mon]:100},upd:Date.now(),sts:F.serverTimestamp()});
+  await wait(2500);
+  let n=0;
+  for(const [name,gs] of CASES){n++;$('st').textContent=`Test ${n}/${CASES.length}: ${name}`;
+   const p={nick:'Tester'};gs.forEach(g=>Object.assign(p,G[g]));p.upd=Date.now();p.sts=F.serverTimestamp();
+   try{await F.setDoc(F.doc(db,'klas',uid),p);row(name,'<span class="ok">PRZYJĘTY</span>','');await wait(2500)}
+   catch(e){row(name,'<span class="no">ODRZUCONY</span>',String(e.code||e.message).slice(0,60));await wait(400)}
+  }
+  $('st').textContent='Gotowe. Zrób zrzut całej tabeli i wyślij.';
+ }catch(e){$('st').textContent='Błąd: '+(e.code||e.message);}
+ $('go').disabled=false};
+</script>
+</body></html>
