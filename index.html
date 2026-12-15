@@ -1,10 +1,18 @@
 <!doctype html>
 <html lang="pl">
 <head>
+<script>/* STAGING: prefiks T_ dla localStorage – staging (literiada.github.io/test) dzieli origin z produkcją */
+(function(){var P='T_',S=Storage.prototype,g=S.getItem,st=S.setItem,rm=S.removeItem,k=S.key,ld=Object.getOwnPropertyDescriptor(S,'length');
+function L(t){try{return t===window.localStorage}catch(e){return false}}
+function own(t){var a=[],n=ld.get.call(t);for(var i=0;i<n;i++){var x=k.call(t,i);if(x&&x.indexOf(P)===0)a.push(x.slice(P.length))}return a}
+S.getItem=function(x){return g.call(this,L(this)?P+x:x)};S.setItem=function(x,v){return st.call(this,L(this)?P+x:x,v)};S.removeItem=function(x){return rm.call(this,L(this)?P+x:x)};
+S.key=function(i){return L(this)?(own(this)[i]??null):k.call(this,i)};Object.defineProperty(S,'length',{configurable:true,get:function(){return L(this)?own(this).length:ld.get.call(this)}});
+S.clear=function(){if(!L(this))return;own(this).forEach(function(x){rm.call(window.localStorage,P+x)})}})();</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com https://www.gstatic.com; frame-src https://*.firebaseapp.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
-<title>Literiada – codzienna gra słowna</title>
+<title>[TEST] Literiada – codzienna gra słowna</title>
 <meta name="description" content="Literiada: 3 hasła dziennie, punkty jak w Scrabble i premia za szybkość. Gra w przeglądarce, bez instalacji.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Literiada – codzienna gra słowna">
@@ -26,11 +34,10 @@
 <meta name="apple-mobile-web-app-title" content="Literiada">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2312a150'/%3E%3Ctext x='32' y='47' font-size='44' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle' fill='white'%3EL%3C/text%3E%3C/svg%3E">
 <style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0}[hidden]{display:none!important}</style>
-</head>
-<body>
+<style>html body{padding-top:14px!important;box-sizing:border-box}html body .app{height:calc(100% - 0px);height:calc(100dvh - 14px)}</style></head>
+<body><div id="stgBar" style="position:fixed;left:0;right:0;top:0;height:14px;z-index:99999;background:#d62828;color:#fff;font:800 10px/14px system-ui,sans-serif;text-align:center;letter-spacing:.08em;pointer-events:none">WERSJA TESTOWA · literiada-test</div>
 <meta name="color-scheme" content="dark light">
-<script>(function(){if(!/^\/test(\/|$)/.test(location.pathname))return;var P='T_',S=Storage.prototype,g=S.getItem,st=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return st.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.textContent='WERSJA TESTOWA – baza testowa, wyniki nie liczą się w prawdziwej grze';b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#b91c1c;color:#fff;font:700 13px system-ui;text-align:center;padding:3px;pointer-events:none';document.body.appendChild(b);document.title='TEST – '+document.title})})();
-try{var d=document.documentElement,c=localStorage.getItem("lt_light"),u=navigator.userAgent||"",iab=/FBAN|FBAV|FB_IAB|FBIOS|FB4A|Messenger|Instagram|Twitter|GSA\/|LinkedInApp|Snapchat/i.test(u),sl=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches;if(c==="1"||(c!=="0"&&sl&&!iab))d.setAttribute("data-theme","light")}catch(e){}</script>
+<script>try{var d=document.documentElement,c=localStorage.getItem("lt_light"),u=navigator.userAgent||"",iab=/FBAN|FBAV|FB_IAB|FBIOS|FB4A|Messenger|Instagram|Twitter|GSA\/|LinkedInApp|Snapchat/i.test(u),sl=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches;if(c==="1"||(c!=="0"&&sl&&!iab))d.setAttribute("data-theme","light")}catch(e){}</script>
 <meta name="darkreader-lock">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -633,6 +640,27 @@ body.startp .board{opacity:.25}
 .rall,.rkt2{background:#957636}.rkt2 .rkg3 button,.rkt2 .sub{color:#140e04!important}.rkgo{color:#d3b06a}
 .nx.c-inv.big{background:#b8692f;border-color:#c99a6a}.nx.c-ch,.nx.c-hlp{background:#957636;border-color:#957636}.nx.p4{background:#22305a;border-color:#4d6aa3}
 .shbig{background:#357a4a}.wtl i{background:#357a4a}.rpts{background:#111c15;border-color:#357a4a}.r5{background:#18281d}
+/* v21.0 Święta */
+#bDuel{position:relative}#bDuel .badge{top:-5px;right:-5px}.shrow{display:flex;gap:8px}.shrow>button{flex:1;min-width:0;white-space:nowrap;font-size:.9rem;}.shrow>.shbig{flex:1.45}.shrow>button{gap:5px;padding-left:6px;padding-right:6px}.duelbig{background:#7c3aed;color:#fff;border:0;border-radius:10px;margin:10px 0 6px;font:800 1.05rem var(--body);display:flex;align-items:center;justify-content:center;gap:6px;padding:13px 8px;cursor:pointer}#bXmas{padding:0 4px}#bXmas svg{display:block}
+.xsnow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.xsnow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.55;animation:xfall linear infinite}
+@keyframes xfall{to{transform:translate(20px,105vh)}}
+@media (prefers-reduced-motion:reduce){.xsnow{display:none}}
+.xtree{text-align:center}.xtree svg{max-width:100%;height:auto}
+.xgift{display:flex;justify-content:center;color:#f5c542;height:0;overflow:visible;position:relative;z-index:2;animation:xgift 1.2s ease-in both;pointer-events:none}
+.xgift svg{width:72px;height:72px;transform-origin:50% 60%}
+@keyframes xgift{0%{opacity:1;transform:scale(.6)}35%{opacity:1;transform:scale(1.15) rotate(-8deg)}55%{transform:scale(1.15) rotate(8deg)}75%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:scale(1.8) translateY(-20px)}}
+.xin{animation:xin .6s 1s ease-out both}@keyframes xin{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.xbadge{display:inline-block;margin:6px auto 0;padding:4px 10px;border-radius:999px;background:#14532d;border:2px solid #f2b84b;color:#fff;font-weight:800;font-size:14px}
+.xstarw{filter:drop-shadow(0 0 6px #ffd700)}
+#nyBar{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:9000;background:#0f172a;border:2px solid #f2b84b;color:#fff;font:800 15px system-ui,sans-serif;padding:6px 14px;border-radius:999px;pointer-events:none}
+#nyFx{position:fixed;inset:0;z-index:9500;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.xgift,.xin{animation:none}.xgift{display:none}}
+.xnew{animation:xpop .9s ease-out both;transform-origin:center;transform-box:fill-box}
+@keyframes xpop{0%{transform:scale(0)}70%{transform:scale(1.35)}100%{transform:scale(1)}}
+.xcnt{font-weight:700;margin:6px 0}
+.xrk{list-style:none;padding:0;margin:6px 0}.xrk li{display:flex;justify-content:space-between;padding:5px 8px;border-bottom:1px solid var(--line)}.xrk li.me{font-weight:800;background:#f5c54233;border-radius:6px}
+
 </style>
 
 <div id="sBelt" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Szerokość menu"></div>
@@ -641,7 +669,7 @@ body.startp .board{opacity:.25}
   <div class="top">
     <button class="icon menu" id="bMenu" aria-label="Menu" aria-controls="side" aria-expanded="false"></button>
     <div class="lvt"><b id="lvName"></b><small id="lvSub"></small></div>
-    <button class="icon" id="bSnd" aria-label="Dźwięk"></button><button class="icon exit" id="bStats" aria-label="Wróć do haseł dnia" hidden>Wyjdź</button>
+    <button class="icon" id="bDuel" aria-label="Pojedynki i wyzwania"></button><button class="icon" id="bXmas" aria-label="Moja choinka" hidden></button><button class="icon" id="bSnd" aria-label="Dźwięk"></button><button class="icon exit" id="bStats" aria-label="Wróć do haseł dnia" hidden>Wyjdź</button>
   </div>
   <div class="jstrip" id="jstrip" hidden></div>
   <div class="pvbar" id="pvbar" hidden></div>
@@ -930,11 +958,11 @@ function offerKolo(){if(!canKolo())return;
 function paintLevels(){
   const play=mode!=='free', L0=play?lvl:freeLvl;
   $('lvName').innerHTML=brandT();
-  const lvTxt=duel?'Pojedynek · od: '+esc(duel.f):L0===3?'Niespodzianka':LV[L0].n+(play?'/3':'');
+  const lvTxt=duel?'Pojedynek · od: '+esc(duel.f):XM.st?'⭐ Gwiazdka':L0===3?'Niespodzianka':LV[L0].n+(play?'/3':'');
   $('bStats').hidden=mode==='day';
   const isWon=play?day.res[L0]==='won':(guesses.length&&guesses[guesses.length-1].w===answer);
   const att=done?(isWon?'Odgadnięte':'Hasło: '+answer.toUpperCase()):attemptLabel();
-  $('lvSub').innerHTML=(mode==='arch'?'Archiwum '+shortDate(archKey)+' · ':mode==='free'?(duel?'':'Trening · '):'')+'<span class="lvl">'+lvTxt+'</span> · '+att+(play&&!RX()?' · <span style="white-space:nowrap">'+(mode==='day'?'dziś ':'ten dzień ')+day.pts.reduce((a,b)=>a+b,0)+' pkt</span>':'');
+  $('lvSub').innerHTML=(mode==='arch'?'Archiwum '+shortDate(archKey)+' · ':mode==='free'?(duel||XM.st?'':'Trening · '):'')+'<span class="lvl">'+lvTxt+'</span> · '+att+(play&&!RX()?' · <span style="white-space:nowrap">'+(mode==='day'?'dziś ':'ten dzień ')+day.pts.reduce((a,b)=>a+b,0)+' pkt</span>':'');
 }
 const COL={hit:'#12a150',near:'#ff8a00',miss:'#6b7280'};
 function setImp(el,prop,v){el.style.setProperty(prop,v,'important')}
@@ -968,6 +996,8 @@ const SFX=(()=>{let ctx=null,on=store.get('lt_sound',true);
       else if(k==='last'){gong(0,0.24);gong(0.55,0.2);tk(1.1,0,0.14);tk(1.4,1,0.14)}
       else if(k==='tick')tk(0,0,0.12);else if(k==='tock')tk(0,1,0.12);
       else if(k==='end'){slam(0)}},
+    bell(t0){t0=t0||0;[0,0.18].forEach(d=>{tone(1568,t0+d,0.7,'sine',0.2);tone(3136,t0+d,0.35,'sine',0.06);tone(2349.3,t0+d,0.45,'triangle',0.05)})},
+    carol(){[[392,0,.6],[440,.6,.22],[392,.82,.4],[329.63,1.22,1.2]].forEach(n=>{tone(n[0],n[1],n[2],'triangle',0.22);tone(n[0]*2,n[1],n[2]*.7,'sine',0.05)})},
     unlock(){ac()},
     get on(){return on},
     toggle(){on=!on;store.set('lt_sound',on);if(on)tone(880,0,0.12,'sine',0.15);return on},
@@ -1017,7 +1047,7 @@ function submit(){
   if(!VALID.has(cur)){shake();return toast('Nie ma takiego słowa w słowniku')}
   const s=score(cur,answer);guesses.push({w:cur,s});const won=cur===answer;cur='';
   busy=true;
-  if(mode!=='free'){day.g[lvl]=guesses;saveDay()}
+  if(mode!=='free'){day.g[lvl]=guesses;saveDay()}else if(XM.st)XM.sg(guesses);
   const klGot=klCheck(s),klMsg=klAnnounce(klGot);if(klGot.length)rankSync();
   if(duel)duelSave({g:guesses});
   paint();
@@ -1029,6 +1059,7 @@ function submit(){
 let snGot=null;// v20.5: 'y' = Snajper na tym poziomie, 't' = nowy tytuł
 function finish(won){
   done=true;snGot=null;
+  if(XM.st)XM.starEnd(won);
   let p=0;
   if(mode!=='free'){
     const e=day.t[lvl]?Date.now()-day.t[lvl]:null;day.te[lvl]=e;
@@ -1043,7 +1074,7 @@ function finish(won){
     if(won&&mode==='day'&&!RX()&&!kolo&&guesses.length<=2){const o=klStore(),dk=curKey(),before=klSum('sn',0,9e15);o.sn[dk]=Math.min(4,(+o.sn[dk]||0)+1);
       if(guesses.length===1)o.f1[dk]=Math.min(4,(+o.f1[dk]||0)+1);store.set('sd2_klas',o);snGot=klTitle('sn',before+1)!==klTitle('sn',before)?'t':'y'}
     if(mode==='day'){const ot=store.get('sd2_ontime',{});ot[curKey()]=1;const ks=Object.keys(ot).sort();while(ks.length>400)delete ot[ks.shift()];store.set('sd2_ontime',ot)}
-    rankSync();refPush();if(mode==='day'&&lvl<4)wsPush(curKey(),lvl,won,guesses.length);
+    if(won&&XM.on()){XM.newK=XM.add(curKey(),lvl);if(XM.newK)XM.push()}rankSync();refPush();if(mode==='day'&&lvl<4)wsPush(curKey(),lvl,won,guesses.length);
   }
   if(duel){duelSave({g:guesses,res:won?'won':'lost',pts:won?pointsFor(answer,guesses.length):0});const nk=store.get('sd2_nick','');
     const dn=nk||cleanName(store.get('sd2_duel_name',''),'Gracz');
@@ -1128,7 +1159,7 @@ function fallback(text){const a=document.createElement('textarea');a.value=text;
 function archPending(){const a=store.get('sd2_arch',{}),lg=store.get('sd2_log',{}),today=keyToUTC(todayKey());let n=0;
   for(let t=today-DAY;t>=START;t-=DAY){const k=utcToKey(t),e=a[k],res=(e&&e.res)||lg[k]||[null,null,null];if(!(res[2]||res.slice(0,3).includes('lost')))n++}return n}
 function updBadge(){const n=archPending(),b=$('arBadge');if(!b)return;b.hidden=!n;b.textContent=n;
-  $('sArch').title=n?'Archiwum · zaległe dni: '+n:'Archiwum poprzednich dni';const c=chCount(),cb=$('chBadge');if(cb){cb.hidden=!c;cb.textContent=c}
+  $('sArch').title=n?'Archiwum · zaległe dni: '+n:'Archiwum poprzednich dni';const c=chCount(),cb=$('chBadge');if(cb){cb.hidden=!c;cb.textContent=c}const db=$('dBadge');if(db){db.hidden=!c;db.textContent=c;$('bDuel').setAttribute('aria-label','Pojedynki i wyzwania'+(c?': czeka '+c:''))}
   const hc=HL.loaded?hlPending().length:0,hb=$('hlBadge');if(hb){hb.hidden=!hc;hb.textContent=hc}
   const rc=typeof RP!=='undefined'&&RP?repCount():0,rb=$('repBadge');if(rb){rb.hidden=!rc;rb.textContent=rc}
   const w=$('sWait');if(w){const L=[[c,'sCh','swords','Wyzwania'],[hc,'sHlp','hand','Prośby o pomoc'],[rc,'sRep','inbox','Zgłoszenia graczy'],[n,'sArch','cal','Archiwum']].filter(x=>x[0]>0);
@@ -1138,7 +1169,72 @@ function updBadge(){const n=archPending(),b=$('arBadge');if(!b)return;b.hidden=!
 function close(){$('ov').hidden=true;updBadge();setTimeout(menuHint,400)}
 function open(html){document.querySelectorAll('.hint').forEach(h=>h.remove());$('card').innerHTML=html;$('ov').hidden=false;const c=$('aClose');if(c)c.onclick=close}
 
+
+// ---- v21.0 Święta: choinka z bombkami (tylko localStorage)
+const XM={pre:'2026-12-20',from:'2026-12-24',to:'2026-12-31',end:Date.parse('2026-12-31T23:59:00+01:00'),col:['#ffffff','#f5c542','#ff8a00','#d62828','#2f7de1','#8e44c9','#ff6fb5'],
+  on(){try{if(location.search.includes('xmas=1')||localStorage.getItem('sd2_xmas_force')==='1')return true}catch(e){}const k=todayKey();return k>=XM.from&&Date.now()<XM.end},
+  look(){try{if(location.search.includes('xmas='))return true}catch(e){}if(XM.on())return true;const k=todayKey();return k>=XM.pre&&Date.now()<XM.end},
+  get(){const o=store.get('sd2_xmas',{b:{}});if(!o.b||typeof o.b!=='object')o.b={};return o},
+  ci(dk){const d=Math.round((Date.parse(dk)-Date.parse(XM.from))/864e5);return((d%7)+7)%7},
+  add(dk,l){const o=XM.get(),k=dk+'_'+l;if(o.b[k]!=null)return null;o.b[k]=XM.ci(todayKey());
+    // v21.0: dni, w które gracz zdobył bombkę (do odznaki Pełna choinka)
+    if(!o.d||typeof o.d!=='object')o.d={};const t=todayKey();if(t>=XM.from&&t<=XM.to)o.d[t]=1;
+    if(!o.fb&&XM.fullOf(o)){o.fb=1;XM.fullNew=1}store.set('sd2_xmas',o);return k},
+  // Pełna choinka: bombka zdobyta w każdy z 8 dni 24–31.12
+  days(){const a=[];for(let d=24;d<=31;d++)a.push('2026-12-'+d);return a},
+  fullOf(o){const d=(o&&o.d)||{};return XM.days().every(k=>d[k])},
+  full(){return XM.fullOf(XM.get())},
+  dcnt(){const d=XM.get().d||{};return XM.days().filter(k=>d[k]).length},
+  // Gwiazdka: poziom V tylko 25.12, po P3; nagroda = złota gwiazda (liczy się w rankingu świątecznym jak bombka)
+  SD:'2026-12-25',SK:'2026-12-25_G',
+  starDay(){try{if(location.search.includes('xmas=star'))return true}catch(e){}return XM.on()&&todayKey()===XM.SD},
+  star(){return XM.get().b[XM.SK]!=null},
+  starAvail(){const o=XM.get();return mode==='day'&&!duel&&!!day&&XM.starDay()&&done3(day)&&!(o.s&&o.s.r)},
+  starWord(){const n=dkN(XM.SD),len=L[2].length;return wordFor(2,n+Math.floor(len/3))},
+  startStar(){close();endDuel();const o=XM.get();if(o.s&&o.s.r)return;if(!o.s||!Array.isArray(o.s.g))o.s={g:[]};store.set('sd2_xmas',o);
+    mode='free';XM.st=1;freeLvl=2;answer=XM.starWord();guesses=o.s.g.filter(g=>g&&g.w&&Array.isArray(g.s)).slice(0,6);cur='';done=false;view=null;paint();fitBoard();toast('Gwiazdka: hasło świąteczne!',1800)},
+  sg(g){const o=XM.get();if(!o.s)o.s={g:[]};o.s.g=g.slice(0,6);store.set('sd2_xmas',o)},
+  starEnd(won){const o=XM.get();if(!o.s)o.s={g:[]};o.s.r=won?'won':'lost';o.s.n=guesses.length;
+    if(won){o.b[XM.SK]=7;if(!o.d||typeof o.d!=='object')o.d={};}store.set('sd2_xmas',o);if(won)XM.push()},
+  starRes(won){const w=`<span class="answer">${answer}</span>`;try{if(won)SFX.carol();else SFX.lose(0)}catch(e){}
+    open(`<div class="step">Gwiazdka · 25 grudnia</div><h2>${won?'⭐ Złota gwiazda zdobyta!':'Tym razem gwiazdka uciekła'}</h2>
+    ${won?`<div class="xtree">${XM.svg(150)}<div class="xcnt">Gwiazda świeci na czubku Twojej choinki</div></div><p>${w}, odgadnięte w ${guesses.length}. próbie.</p><p class="sub">Złota gwiazda liczy się w rankingu świątecznym tak jak bombka.</p>`
+      :`<p>Hasło: ${w}</p><p class="sub">Gwiazdka była tylko dziś. Bombki zbierasz dalej do 31.12.</p>`}
+    <div class="actions"><button class="main" id="aStarEnd">Podsumowanie dnia</button>${won?'<button id="aStarTree">Moja choinka</button>':''}</div>`);
+    $('aStarEnd').onclick=()=>{XM.st=0;setMode('day');showStats()};if($('aStarTree'))$('aStarTree').onclick=()=>{XM.st=0;setMode('day');XM.card()}},
+  list(){const o=XM.get();return Object.keys(o.b).sort().map(k=>({k,c:o.b[k]}))},
+  pos(n){if(!XM.S){const S=[];for(let y=46;y<=194;y+=14){const half=Math.floor((y-30)*0.42);for(let x=100-half+6;x<=100+half-6;x+=12)S.push([x+((y/14)%2?6:0),y])}
+    XM.S=S.map((p,i)=>[p,(i*0.6180339887)%1]).sort((u,v)=>u[1]-v[1]).map(u=>u[0])}return XM.S.slice(0,n)},
+  svg(w,newK){const L=XM.list().filter(x=>x.k!==XM.SK),P=XM.pos(Math.min(L.length,70)),st=XM.star();
+    let s=`<svg width="${w}" height="${Math.round(w*1.15)}" viewBox="0 0 200 230" aria-hidden="true"><polygon points="100,20 40,110 160,110" fill="#1f6b3a"/><polygon points="100,55 30,160 170,160" fill="#2a8a4a"/><polygon points="100,95 20,200 180,200" fill="#1f6b3a"/><rect x="88" y="200" width="24" height="22" fill="#6b4423"/><polygon${st?' class="xstarw"':''} points="100,6 105,18 118,18 108,26 112,38 100,31 88,38 92,26 82,18 95,18" fill="${st?'#ffd700':'#f5c542'}"${st?' stroke="#fff8c4" stroke-width="1.5"':''}/>`;
+    P.forEach((p,i)=>{const b=L[i];s+=`<circle${b.k===newK?' class="xnew"':''} cx="${p[0]}" cy="${p[1]}" r="${w<60?9:6}" fill="${XM.col[b.c]}" stroke="#0006" stroke-width="1"/>`});return s+'</svg>'},
+  cnt(){const n=XM.list().filter(x=>x.k!==XM.SK).length;return n+' '+(n===1?'bombka':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'bombki':'bombek')+(XM.star()?' i złota gwiazda':'')},
+  card(){const pre=!XM.on();try{SFX.carol()}catch(e){}open(`<h2>Moja choinka</h2><div class="xtree">${XM.svg(220)}</div><p class="xcnt">${pre?'Bombki od Wigilii!':XM.cnt()}</p>${pre?'':(XM.full()?'<p style="text-align:center"><span class="xbadge">🏅 Pełna choinka</span></p>':`<p class="sub" style="text-align:center">Dni z bombką: ${XM.dcnt()} z 8. Bombka w każdy dzień 24–31.12 = odznaka „Pełna choinka”.</p>`)}<p class="sub">${pre?'Od 24 do 31 grudnia każde odgadnięte hasło to nowa bombka na Twojej choince. Każdy dzień ma inny kolor.':'Każde odgadnięte hasło w Święta to nowa bombka. Każdy dzień ma inny kolor.'}</p><div id="xRank"></div><div class="actions">${pre||!XM.list().length?'':'<button id="xShare">Udostępnij choinkę</button><button id="xX">Moja choinka na X</button>'}<button class="main" id="aClose">Zamknij</button></div>`);if(!pre){XM.rank();if($('xShare')){$('xShare').onclick=XM.share;$('xX').onclick=XM.shareX}}},
+  push(){const nick=store.get('sd2_nick','');if(!nick||store.get('sd2_moved',0)||!XM.on())return;const b=Math.min(32,XM.list().length);if(!b)return;
+    fb().then(async({F,db})=>{const r=F.doc(db,'swieta',FBUID);let old=0;try{const g=await F.getDoc(r);if(g.exists())old=+g.data().b||0}catch(e){}
+      if(b<=old)return;await F.setDoc(r,{n:String(nick).slice(0,20),b:Math.min(b,old+4),t:F.serverTimestamp()})}).catch(()=>{})},
+  async rank(){const el=$('xRank');if(!el)return;try{const {F,db}=await fb();const q=await F.getDocs(F.collection(db,'swieta'));
+      const L=q.docs.map(d=>({u:d.id,...d.data()})).filter(x=>x.b>0).map(x=>({...x,ts:x.t&&x.t.toMillis?x.t.toMillis():+x.t||0})).sort((a,b)=>b.b-a.b||a.ts-b.ts);
+      if(!L.length){el.innerHTML='<p class="sub">Jeszcze nikt nie ma bombek. Bądź pierwszy!</p>';return}
+      const me=L.findIndex(x=>x.u===FBUID);
+      el.innerHTML='<h3>Ranking świąteczny</h3><ol class="xrk">'+L.slice(0,10).map((x,i)=>`<li${x.u===FBUID?' class="me"':''}><span>${i+1}. ${esc(x.n||'Gracz')}</span><b>${x.b}</b></li>`).join('')+'</ol>'+(me>=10?`<p class="sub">Twoje miejsce: ${me+1} (${L[me].b} bombek)</p>`:'')+'<p class="sub">Przy równej liczbie wyżej ten, kto szybciej zdobył ostatnią bombkę. 31.12 o 23:59 każda bombka doda 15 pkt do Sezonu 2026.</p>'
+    }catch(e){el.innerHTML='<p class="sub">Ranking chwilowo niedostępny.</p>'}},
+  EMO:['⚪','🟡','🟠','🔴','🔵','🟣','🩷','⭐'],
+  txt(){const L=XM.list(),n=L.length,e=L.slice(-12).map(x=>XM.EMO[x.c]).join('');return `🎄 Moja choinka w Literiadzie: ${XM.cnt()}${e?' '+e:''}\nZagraj i ubierz swoją: https://literiada.github.io/`},
+  async png(){const W=600,H=760,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#0f2a1b';g.fillRect(0,0,W,H);
+    const img=new Image();const url=URL.createObjectURL(new Blob([XM.svg(200).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')],{type:'image/svg+xml'}));
+    await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});g.drawImage(img,75,60,450,518);URL.revokeObjectURL(url);
+    g.fillStyle='#fff';g.textAlign='center';g.font='bold 44px sans-serif';g.fillText('Moja choinka: '+XM.cnt(),W/2,640);g.font='28px sans-serif';g.fillStyle='#f5c542';g.fillText('literiada.github.io',W/2,700);
+    return await new Promise(r=>c.toBlob(r,'image/png'))},
+  async share(){const t=XM.txt();try{const b=await XM.png(),f=new File([b],'moja-choinka.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
+    try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
+    copy(t)},
+  shareX(){const u='https://x.com/intent/post?text='+encodeURIComponent(XM.txt()+' @Literiada');try{extOpen(u)}catch(e){location.href=u}},
+  snow(){if(document.querySelector('.xsnow'))return;const d=document.createElement('div');d.className='xsnow';let h='';for(let i=0;i<18;i++)h+=`<i style="left:${(i*53)%100}%;animation-duration:${9+(i*7)%9}s;animation-delay:-${(i*3)%12}s;transform:scale(${.5+(i%4)*.2})"></i>`;d.innerHTML=h;document.body.appendChild(d)},
+  init(){const b=$('bXmas');if(!b)return;if(!XM.look()){b.hidden=true;return}b.hidden=false;b.innerHTML=XM.svg(22);b.onclick=XM.card;XM.snow()}};
 function showResult(won,p){
+  if(XM.st){XM.starRes(won);return}
   const v=val(answer), word=`<span class="answer">${answer}</span>`;
   let body,btns='';
   const koloW=won&&mode!=='free'&&!!day.kr[lvl];
@@ -1150,6 +1246,7 @@ function showResult(won,p){
     :won&&RX()&&mode!=='free'?`<div class="cel"><span style="font-size:64px;line-height:1">🌿</span><div class="msg">${pick(CHEER[mk])}<small>Odgadnięte w ${guesses.length}. próbie</small></div></div>`
     :won?`<div class="cel">${medal(mk)}<div class="msg">${pick(CHEER[mk])}<small>${medalName[mk][0].toUpperCase()+medalName[mk].slice(1)} za ${guesses.length}. próbę</small>${bolt}${mode==='day'?'<span>'+klBadges(lvl)+'</span>':''}</div></div>`
     :`<div class="cel"><span style="color:var(--near)">${ic('sun',64)}</span><div class="msg">${pick(CHEER.lost)}<small>${mode==='arch'?'W archiwum czekają kolejne dni.':'Każdy dzień to nowe hasła.'}</small></div></div>`;
+  const xm=won&&mode!=='free'&&XM.on()?(XM.newK?`<div class="xgift">${ic('gift',72)}</div>`:'')+`<div class="xtree${XM.newK?' xin':''}">${XM.svg(110,XM.newK)}<div class="xcnt">${XM.newK?'Prezent: nowa bombka! ':''}${XM.cnt()} na choince</div>${XM.fullNew?'<span class="xbadge">🏅 Pełna choinka! Bombka w każdy dzień Świąt</span>':''}</div>`:'';XM.fullNew=0;if(XM.newK)setTimeout(()=>{try{SFX.bell(0)}catch(e){}},1100);XM.newK=null;if(xm)XM.init();
   const full=won&&mode!=='free'&&lvl===2?`<div class="full">Komplet! Wszystkie 3 hasła ${mode==='arch'?'tego dnia':'dnia'} odgadnięte.</div>`:'';
   if(mode!=='free'&&RX()){
     const okN=day.res.filter(r=>r==='won').length;
@@ -1170,13 +1267,14 @@ function showResult(won,p){
     const gift=!(won&&lvl<2)&&lvl<3&&isWknd(curKey())&&!day.res[3];
     btns=(won&&lvl<2)?`<button class="main" id="aNext">Dalej: Poziom ${lvl+2}</button>`
       :gift?`<button class="main" id="aP4">Tak, poproszę!</button><button id="aNo">Nie, dziękuję</button>`
+      :(mode==='day'&&XM.starAvail())?`<button class="main" id="aStar">⭐ Gwiazdka: zagraj!</button><button id="aSum">Podsumowanie dnia</button>`
       :`<button class="main" id="aSum">Podsumowanie dnia</button>`;
     if(gift)btns=`<div class="gift" style="width:100%">${ic('gift',44)}<div><b>Weekendowy prezent!</b><small>Masz ochotę na niespodziankę? Dodatkowe hasło za 12+ pkt, 10 minut na bonus i szansa na ekstra punkty.</small></div></div>`+btns;
     const endDay=done3(day)&&!(won&&lvl<2);
-    open(`<div class="step">${mode==='arch'?'Archiwum '+shortDate(archKey)+' · ':''}${lvl===3?'Weekendowa niespodzianka':'Strona '+(lvl+1)+' z 4 · '+LV[lvl].n}</div><h2>${head}</h2>${cel}${full}${body}${endDay?shareBtns('R'):''}<div class="actions">${btns}</div>${menuRow('Pokaż planszę')}`);
+    open(`<div class="step">${mode==='arch'?'Archiwum '+shortDate(archKey)+' · ':''}${lvl===3?'Weekendowa niespodzianka':'Strona '+(lvl+1)+' z 4 · '+LV[lvl].n}</div><h2>${head}</h2>${cel}${xm}${full}${body}${endDay?shareBtns('R'):''}<div class="actions">${btns}</div>${menuRow('Pokaż planszę')}`);
     bindShare('R');bindMenuRow();
     if($('aNext'))$('aNext').onclick=()=>{close();lvl++;loadDayLevel()};
-    if($('aSum'))$('aSum').onclick=showStats;
+    if($('aSum'))$('aSum').onclick=showStats;if($('aStar'))$('aStar').onclick=XM.startStar;
     if($('aP4'))$('aP4').onclick=startP4;
     if($('aNo'))$('aNo').onclick=showStats;
   } else if(duel){
@@ -1198,8 +1296,11 @@ function showResult(won,p){
   }
 }
 function trainPicker(){return `<p class="sub">Trening (bez punktów), wybierz poziom:</p><div class="trainlv">${LV.map((l,i)=>`<button data-tl="${i}">${l.n}<br><small>${l.r}</small></button>`).join('')}</div>`}
-function bindTrain(){document.querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{if(mode==='arch')loadDay();endDuel();freeLvl=+b.dataset.tl;mode='free';close();newFree()})}
+function bindTrain(){document.querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{if(mode==='arch')loadDay();endDuel();freeLvl=+b.dataset.tl;mode='free';XM.st=0;close();newFree()})}
 function sumRange(h,from,to){let s=0;for(const k in h){const t=keyToUTC(k);if(t>=from&&t<=to)s+=h[k].reduce((a,b)=>a+b,0)}return s}
+// v21.0: Snajper w podsumowaniu – w dniu z warunku, w archiwum tylko tyle poziomów, ile zaliczono w sd2_klas (gra w archiwum się nie liczy)
+function snLv(i){const ok=j=>day.res[j]==='won'&&!day.kr[j]&&day.g[j]&&day.g[j].length&&day.g[j].length<=2;if(!ok(i))return false;if(mode==='day')return true;
+  const n=+((klStore().sn||{})[curKey()]||0);let c=0;for(let j=0;j<=i;j++)if(ok(j))c++;return c<=n}
 function showStats(){
   if(!day)loadDay();
   const h=store.get('sd2_hist',{}),tk=todayKey(),t=keyToUTC(tk),dow=(new Date(t).getUTCDay()+6)%7;
@@ -1216,13 +1317,14 @@ function showStats(){
     const word=r==='won'?`<span class="wtl">${[...w].map(ch=>`<i>${ch}</i>`).join('')}</span>`:r?w:(unlocked(i)?'…':ic('lock',15));const note=r==='won'&&day.kr[i]?'uratowane kołem ratunkowym, 7. próba':r==='won'?(g.length?'odgadnięte w '+g.length+'. próbie':'odgadnięte'):r==='lost'?'nie odgadnięte':unlocked(i)?(g.length?'w trakcie · dotknij, żeby grać':'dotknij, żeby grać'):i===3?'po zakończeniu poziomu 3':'zablokowane';
     const mini=g.length&&r?`<span class="mini" hidden>${g.map(x=>`<span class="mr">${[...x.w].map((ch,j)=>`<i style="background:${COL[x.s[j]]}">${ch}</i>`).join('')}</span>`).join('')}</span>`:'';
     const act=g.length&&r?` data-tog="${i}" role="button" tabindex="0" aria-expanded="false"`:(!r&&unlocked(i))?` data-play="${i}" role="button" tabindex="0"`:'';
-    return `<div${act} class="${r==='lost'?'lostr':''}"><span class="lvn">${i===3?'P4':'P'+(i+1)}</span><span class="w">${word}<small>${note}${!RX()&&day.te&&day.te[i]!=null&&r?' · '+ic('clock',12)+' '+fmtT(day.te[i])+(day.tb[i]?' (+'+day.tb[i]+')':''):''}${!RX()&&mode==='day'?['fs','pk'].filter(k=>day[k]&&day[k][i]).map(k=>' · '+ic(KL[k].ic,12)+' '+KL[k].ev).join('')+(r==='won'&&!day.kr[i]&&g.length&&g.length<=2?' · '+ic('target',12)+' Snajper':''):''}</small></span><span class="pt">${RX()?'':(r==='won'&&g.length?(day.kr[i]?'<span style="color:#e5484d">'+ic('ring',18)+'</span>':medal(medalKind(g.length),18)):'')+day.pts[i]+' pkt'}${mini?' <span class="chev">'+ic('chev',16)+'</span>':''}</span>${mini}</div>`}).join('');
+    return `<div${act} class="${r==='lost'?'lostr':''}"><span class="lvn">${i===3?'P4':'P'+(i+1)}</span><span class="w">${word}<small>${note}${!RX()&&day.te&&day.te[i]!=null&&r?' · '+ic('clock',12)+' '+fmtT(day.te[i])+(day.tb[i]?' (+'+day.tb[i]+')':''):''}${!RX()&&(mode==='day'||mode==='arch')?['fs','pk'].filter(k=>day[k]&&day[k][i]).map(k=>' · '+ic(KL[k].ic,12)+' '+KL[k].ev).join('')+(snLv(i)?' · '+ic('target',12)+' Snajper':''):''}</small></span><span class="pt">${RX()?'':(r==='won'&&g.length?(day.kr[i]?'<span style="color:#e5484d">'+ic('ring',18)+'</span>':medal(medalKind(g.length),18)):'')+day.pts[i]+' pkt'}${mini?' <span class="chev">'+ic('chev',16)+'</span>':''}</span>${mini}</div>`}).join('');
   const boards=day.g.some(x=>x&&x.length)?LVA.map((l,i)=>{const g=day.g[i]||[],r=day.res[i];if(!g.length)return '';const w=wordFor(i,curN());
     return `<div class="bl"><div class="bh"><span>${l.n} · <span class="w">${r?w:'w trakcie'}</span></span><span>${RX()?(r==='won'?(day.kr[i]?'7/6 koło':g.length+'/6'):''):(r==='won'?(day.kr[i]?'<span style="color:#e5484d">'+ic('ring',18)+'</span>':medal(medalKind(g.length),18)):'')+day.pts[i]+' pkt'}</span></div><span class="mini">${g.map(x=>`<span class="mr">${[...x.w].map((ch,j)=>`<i style="background:${COL[x.s[j]]}">${ch}</i>`).join('')}</span>`).join('')}</span></div>`}).join('')
     :'<p class="sub">Plansze z tego dnia nie zostały zapisane: ten dzień rozegrano w starszej wersji gry, która zapamiętywała tylko wynik. Punkty są policzone.</p>';
   const bonusRow=!RX()&&day.pts[4]?`<div><span class="lvn" style="color:#3b82f6">+</span><span class="w" style="letter-spacing:0;text-transform:none">Bonus dnia<small>ukończony dzień${day.pts[4]>DAYB?' i czysty dzień bez koła':''}</small></span><span class="pt">+${day.pts[4]} pkt</span></div>`:'';
   const pend=archPending();
   const allDone=done3(day)&&!p4going(day);
+  const duelBtn=mode==='day'&&allDone&&!duel; // v21.0: Pojedynki i Wyzwania bardziej widoczne
   const anyB=day.g.some(x=>x&&x.length)||day.res.some(Boolean);
   const p4b=p4open()&&!day.res[3]?`<button class="p4btn" id="aP4">${ic('gift',18)} ${day.g[3].length?'Wróć do weekendowej niespodzianki':'Weekendowa niespodzianka: zagraj!'}</button>`:'';
   const askRk=!RX()&&mode==='day'&&(done3(day)||(!store.get('sd2_rk_first',false)&&day.res.includes('won')))&&!store.get('sd2_nick','')&&!store.get('sd2_rk_never',false)&&store.get('sd2_rk_ask','')!==todayKey();
@@ -1234,7 +1336,7 @@ function showStats(){
   ${mode==='day'&&!RX()&&store.get('sd2_nick','')&&!store.get('sd2_moved',0)&&day.res.some(Boolean)?'<div id="rkTile" class="rkt2"><span class="sub">Sprawdzam miejsca w rankingu…</span></div>':''}
   <div class="daysum">${dayRows}${bonusRow}</div>
   ${RX()?'<div class="relaxnote">🌿 Grasz na luzie: bez zegara, punktów i rankingu. Wyłączysz to w menu ☰.</div>':''}
-  ${day.res.some(Boolean)?`<button class="shbig" id="aShrS">${ic('send',18)} Udostępnij wynik</button><div class="shsheet" id="shSheet" hidden><button id="shX" class="shx"><span style="font-weight:800">𝕏</span> Na X</button><button id="shC">${ic('copy',16)} Kopiuj wynik</button><button id="shO">${ic('send',16)} Inne aplikacje</button><button id="shR" hidden>${ic('trophy',16)} Pochwal się miejscem</button></div>`:''}
+  ${day.res.some(Boolean)?`${duelBtn?'<div class="shrow">':''}<button class="shbig" id="aShrS">${ic('send',18)} Udostępnij wynik</button><div class="shsheet" id="shSheet" hidden><button id="shX" class="shx"><span style="font-weight:800">𝕏</span> Na X</button><button id="shC">${ic('copy',16)} Kopiuj wynik</button><button id="shO">${ic('send',16)} Inne aplikacje</button><button id="shR" hidden>${ic('trophy',16)} Pochwal się miejscem</button></div>`.replace('</button><div class="shsheet"',duelBtn?'</button><button class="duelbig" id="aDuel">'+ic('rapier',18)+' Pojedynek</button></div><div class="shsheet"':'</button><div class="shsheet"'):''}
   ${nextB}${extraB}
   <div class="sumlinks">${!allDone?'<button id="aBack">Wróć do gry</button>':''}${anyB?'<button id="aBoards">Plansze</button>':''}<button id="aArch">Archiwum${pend?' ('+pend+')':''}</button><button id="aStat">Statystyki</button><button id="aTrain">Trening</button><button id="aMenu">Menu</button></div>
   <div class="boards" id="boards" hidden>${boards}</div>
@@ -1248,6 +1350,7 @@ function showStats(){
 </div>
   <div id="trainBox" hidden>${trainPicker()}</div>`);
   bindTrain();rkTileFill();
+  if($('aDuel'))$('aDuel').onclick=duelGo;
   if($('aShrS')){const fix=f=>()=>{const m=mode;if(m==='free'&&!duel)mode='day';f();mode=m};
     $('aShrS').onclick=()=>{const sh=$('shSheet');sh.hidden=!sh.hidden};$('shX').onclick=fix(shareX);$('shC').onclick=fix(()=>copy(shareText()));
     $('shO').onclick=fix(()=>{const t=shareText();try{if(navigator.share){navigator.share({text:t}).catch(()=>{});return}}catch(e){}copy(t)});
@@ -1719,7 +1822,7 @@ async function rankSync(){const nick=store.get('sd2_nick','');if(!nick||RX()||st
   try{const {F,db,uid}=await fb();const h=store.get('sd2_hist',{}),cut=keyToUTC(todayKey())-62*DAY,days={};let all=0;
     for(const k in h){const s=Math.round(rsum(h[k]));all+=s;if(s>0&&keyToUTC(k)>=cut)days[k]=s}
     const one=(k,v)=>v>0?{[k]:v}:{};
-    await F.setDoc(F.doc(db,'players',uid),{nick,all:Math.round(all),days,dd:one(todayKey(),myVal('d')),ww:one(rkWk(),myVal('w')),mm:one(rkMk(),myVal('m')),sv:one(todayKey(),svMask()),hl:Math.min(100000,Math.max(0,+store.get('sd2_help_n',0)||0)),...(store.get('sd2_prev','')?{prev:String(store.get('sd2_prev','')).slice(0,128)}:{}),upd:Date.now(),sts:F.serverTimestamp()});RK.cache={};rankOk=true}catch(e){console.warn('ranking',e);rankOk=false}
+    await F.setDoc(F.doc(db,'players',uid),{nick,all:Math.round(all),days,dd:one(todayKey(),myVal('d')),ww:one(rkWk(),myVal('w')),mm:one(rkMk(),myVal('m')),sv:one(todayKey(),svMask()),hl:Math.min(100000,Math.max(0,+store.get('sd2_help_n',0)||0)),...(store.get('sd2_prev','')?{prev:String(store.get('sd2_prev','')).slice(0,128)}:{}),upd:Date.now(),sts:F.serverTimestamp()});RK.cache={};rankOk=true;SZ.push(F,db,uid,nick)}catch(e){console.warn('ranking',e);rankOk=false}
   if(rankOk){try{const {F,db,uid}=await fb();const one=(k,v)=>v>0?{[k]:v}:{},kv=(k,t)=>Math.round(klVal(k,t));
     const sp=await spSync();const fa=kv('fs','a'),pa=kv('pk','a'),sa=kv('sn','a'),ra=kv('sp','a');
     const f1=(()=>{const o=klStore().f1;let a=0,m=0;const mk=rkMk();for(const k in o){a+=+o[k]||0;if(k.slice(0,7)===mk)m+=+o[k]||0}return {a,m}})();
@@ -1754,12 +1857,28 @@ function rankRange(tab){const tk=todayKey(),t=keyToUTC(tk);if(tab==='d')return [
 const rkWk=()=>utcToKey(rankRange('w')[0]);
 const rkMk=()=>todayKey().slice(0,7);
 // v18: każdy gracz trzyma osobno punkty dnia (dd), tygodnia (ww) i miesiąca (mm); ranking pobiera tylko top 50
+// ---- v21.0 Sezony: punkty wg roku zagadki do 31.12 23:59, potem Sezon 2026 zamrożony (kolekcja sezon)
+const SZ={cut:Date.parse('2026-12-31T23:59:00+01:00'),
+  closed(){try{if(location.search.includes('sezon=po'))return true}catch(e){}return Date.now()>=SZ.cut},
+  vals(){const h=store.get('sd2_hist',{});let tot=0,y6=0;for(const k in h){const v=(h[k]||[]).reduce((a,b)=>a+(+b||0),0);tot+=v;if(k<'2027')y6+=v}
+    if(SZ.closed()){let sn=store.get('sd2_s26',null);if(sn==null){sn=Math.round(y6);store.set('sd2_s26',sn)}return{a:sn,b:Math.max(0,Math.round(tot-sn))}}
+    return{a:Math.round(y6),b:Math.max(0,Math.round(tot-y6))}},
+  async push(F,db,uid,nick){const v=SZ.vals(),last=store.get('sd2_sz_last','');const sig=nick+'|'+v.a+'|'+v.b;if(sig===last)return;
+    try{await F.setDoc(F.doc(db,'sezon',uid),{n:String(nick).slice(0,20),a:Math.min(500000,v.a),b:Math.min(500000,v.b),t:F.serverTimestamp()});store.set('sd2_sz_last',sig)}catch(e){console.warn('sezon',e)}},
+  async load(F,db){if(SZ.c&&Date.now()-SZ.ts<180000)return SZ.c;const m={};
+    try{const q=await F.getDocs(F.query(F.collection(db,'sezon'),F.limit(500)));q.docs.forEach(d=>m[d.id]=d.data())}catch(e){}
+    let bb={};if(SZ.closed()){try{const q=await F.getDocs(F.collection(db,'swieta'));q.docs.forEach(d=>bb[d.id]=+d.data().b||0)}catch(e){}}
+    SZ.c={m,bb};SZ.ts=Date.now();return SZ.c},
+  val(r,tab){const c=SZ.c||{m:{},bb:{}},z=c.m[r.id];
+    if(tab==='s7')return z?(+z.b||0):0;
+    const base=z?(+z.a||0):(+r.all||0)+(RK.adj&&+RK.adj[r.id]||0);return base+(SZ.closed()?15*(+c.bb[r.id]||0):0)},
+  mine(tab){const v=SZ.vals();return tab==='s7'?v.b:v.a+(SZ.closed()?15*Math.min(32,XM.list().length):0)}};
 function rkField(tab){return tab==='d'?['dd',todayKey()]:tab==='w'?['ww',rkWk()]:tab==='m'?['mm',rkMk()]:['all']}
-function rankVal(r,tab){if(tab==='a')return (+r.all||0)+(RK.adj&&+RK.adj[r.id]||0);const [m,k]=rkField(tab),nv=+((r[m]||{})[k])||0;
+function rankVal(r,tab){if(tab==='s6'||tab==='s7')return SZ.val(r,tab);if(tab==='a')return (+r.all||0)+(RK.adj&&+RK.adj[r.id]||0);const [m,k]=rkField(tab),nv=+((r[m]||{})[k])||0;
   const [a,b]=rankRange(tab);let lv=0;const d=r.days||{};for(const x in d){const t=keyToUTC(x);if(t>=a&&t<=b)lv+=+d[x]||0}return Math.max(nv,lv)}
-function myVal(tab){const h=store.get('sd2_hist',{});if(tab==='a')return Math.round(sumRange(h,0,9e15));const [a,b]=rankRange(tab);return Math.round(sumRange(h,a,b))}
+function myVal(tab){if(tab==='s6'||tab==='s7')return SZ.mine(tab);const h=store.get('sd2_hist',{});if(tab==='a')return Math.round(sumRange(h,0,9e15));const [a,b]=rankRange(tab);return Math.round(sumRange(h,a,b))}
 function rankHTML(){const tab=RK.tab,nick=store.get('sd2_nick','');
-  const tabs=[['d','Dziś'],['w','Tydzień'],['m',new Date(keyToUTC(todayKey())).toLocaleDateString('pl-PL',{month:'long',timeZone:'UTC'})],['a','Łącznie'],['p','Pojedynki']].map(([k,l])=>`<button data-rt="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')
+  const tabs=[['d','Dziś'],['w','Tydzień'],['m',new Date(keyToUTC(todayKey())).toLocaleDateString('pl-PL',{month:'long',timeZone:'UTC'})],['a','Łącznie'],['s6','Sezon 2026'],...(SZ.closed()?[['s7','Sezon 2027']]:[]),['p','Pojedynki']].map(([k,l])=>`<button data-rt="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')
     +'</div><div class="rtabs k2">'+[['fs',ic('bulb',13)+' Sigmy'],['pk',ic('hglass',13)+' Prokrastynatorzy'],['sn',ic('target',13)+' Snajperzy'],['sp',ic('swords',13)+' Sparingi']].map(([k,l])=>`<button data-rt="${k}" aria-pressed="${tab===k}">${l}</button>`).join('');
   if(tab==='h')return rankHomeHTML();
   const isK=KL_ALL.includes(tab),kp=RK.kp||'a';
@@ -1828,11 +1947,12 @@ async function rankLoad(force){const tab=RK.tab,c=RK.cache[tab];await admLoad();
     else if(tab==='p'){const [ds,ms]=await Promise.all([F.getDocs(F.query(F.collection(db,'duels'),F.orderBy('ts','desc'),F.limit(30))),F.getDocs(F.query(F.collection(db,'duels'),F.where('au','==',uid),F.limit(40)))]);
       duels=ds.docs.map(d=>Object.assign({id:d.id},d.data()));mine=ms.docs.map(d=>Object.assign({id:d.id},d.data()))}
     else{if(RK.cnt==null){try{RK.cnt=(await F.getCountFromServer(col)).data().count}catch(e){console.warn('ranking',e)}}
-      let big=RK.cnt!=null&&RK.cnt>250,f=rkField(tab),fp=f.length>1?new F.FieldPath(f[0],f[1]):f[0];
+      let big=RK.cnt!=null&&RK.cnt>250&&tab!=='s6'&&tab!=='s7',f=rkField(tab),fp=f.length>1?new F.FieldPath(f[0],f[1]):f[0];
       if(big){try{const ps=await F.getDocs(F.query(col,F.orderBy(fp,'desc'),F.limit(50)));rows=ps.docs.map(d=>Object.assign({id:d.id},d.data()))}catch(e){console.warn('ranking',e);big=false}}
       if(!big){const ps=await F.getDocs(F.query(col,F.limit(500)));rows=ps.docs.map(d=>Object.assign({id:d.id},d.data()))}
       rows=dedupPrev(rows);
-      if(tab==='a'&&(!RK.adj||Date.now()-RK.adjTs>300000)){try{const q=await F.getDocs(F.query(F.collection(db,'adj'),F.limit(500)));const a={};q.docs.forEach(d=>a[d.id]=+d.data().all||0);RK.adj=a;RK.adjTs=Date.now()}catch(e){RK.adj=RK.adj||{}}}
+      if(tab==='s6'||tab==='s7')await SZ.load(F,db);
+      if((tab==='a'||tab==='s6')&&(!RK.adj||Date.now()-RK.adjTs>300000)){try{const q=await F.getDocs(F.query(F.collection(db,'adj'),F.limit(500)));const a={};q.docs.forEach(d=>a[d.id]=+d.data().all||0);RK.adj=a;RK.adjTs=Date.now()}catch(e){RK.adj=RK.adj||{}}}
       const mv=myVal(tab);
       if(big&&store.get('sd2_nick','')&&!RX()&&mv>0&&!rows.some(r=>r.id===uid)){try{const q=await F.getCountFromServer(F.query(col,F.where(fp,'>',mv)));mePos=q.data().count+1}catch(e){console.warn('ranking',e)}}}
     if(RK.cnt==null||force){try{RK.cnt=(await F.getCountFromServer(col)).data().count}catch(e){}}
@@ -1928,18 +2048,21 @@ function oldestPending(){const a=store.get('sd2_arch',{}),lg=store.get('sd2_log'
 function untilMidnight(){const now=new Date(),p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(now),g=t=>+(p.find(x=>x.type===t)||{value:0}).value;
   const left=24*3600-(g('hour')%24)*3600-g('minute')*60-g('second');const h=Math.floor(left/3600),m=Math.floor(left%3600/60);return h+':'+String(m).padStart(2,'0')}
 let cdownT=null;
+// v21.0: wejście do pojedynków – gdy czekają wyzwania, od razu do nich
+function duelGo(){chCount()?showChallenges():showDuel()}
 function nextBox(pend){const nk=store.get('sd2_nick',''),items=[];
   items.push(`<button class="nx c-inv big" data-nx="inv">${ic('send',24)}<span>Zaproś znajomego<small>Za polecenie dostajesz jokera na poziomie 2 lub 3</small></span></button>`);
   if(isWknd(curKey())&&!day.res[3])items.push(`<button class="nx p4" data-nx="p4">${ic('gift',20)}<span>Weekendowa niespodzianka<small>Dodatkowe hasło za 12+ pkt i 10 minut na bonus</small></span></button>`);
+  if(XM.starAvail())items.push(`<button class="nx p4" data-nx="star">⭐<span>Gwiazdka: świąteczne hasło<small>Tylko dziś. Odgadnij i zdobądź złotą gwiazdę na choinkę</small></span></button>`);
   if(pend)items.push(`<button class="nx c-arch" data-nx="arch">${ic('cal',20)}<span>Zagraj w archiwum<small>Masz ${pend} ${pend===1?'zaległy dzień':'zaległe dni'}, zaczniesz od najstarszego</small></span></button>`);
   items.push(`<button class="nx c-duel" data-nx="duel">${ic('fencer',20)}<span>Rzuć wyzwanie znajomemu<small>Wymyśl hasło i wyślij je linkiem</small></span></button>`);
   if(!RX())items.push(nk?`<button class="nx c-rank" data-nx="rank">${ic('trophy',20)}<span>Zobacz ranking dnia<small>Sprawdź swoje miejsce i wyzwij innych graczy</small></span></button>`
     :`<button class="nx c-rank" data-nx="rank">${ic('trophy',20)}<span>Dołącz do rankingu<small>Porównaj się z innymi i odbieraj wyzwania</small></span></button>`);
   if(HL.loaded&&hlPending().length)items.push(`<button class="nx c-hlp" data-nx="hlp">${ic('hand',20)}<span>Ktoś prosi Cię o pomoc: ${hlPending().length}<small>Podpowiedz jedną literę, licznik ${HI} przy Twoim nicku wzrośnie</small></span></button>`);
   if(chCount())items.push(`<button class="nx c-ch" data-nx="ch">${ic('rapier',20)}<span>Wyzwania czekają: ${chCount()}<small>Ktoś rzucił Ci wyzwanie albo odpowiedział na Twoje</small></span></button>`);
-  const PRI={inv:0,hlp:1,ch:1,p4:2,arch:3,duel:4,rank:5},pr=x=>PRI[(x.match(/data-nx="(\w+)"/)||[])[1]]??9;items.sort((a,b)=>pr(a)-pr(b));
+  const PRI={star:-1,inv:0,hlp:1,ch:1,p4:2,arch:3,duel:4,rank:5},pr=x=>PRI[(x.match(/data-nx="(\w+)"/)||[])[1]]??9;items.sort((a,b)=>pr(a)-pr(b));
   return `<div class="nextbox"><h3>Co dalej?</h3>${items.slice(0,3).join('')}<div class="cdown" id="cdown">Nowe hasła za ${untilMidnight()}</div></div>`}
-function bindNext(){const act={p4:startP4,arch:()=>{const k=oldestPending();if(k)enterArch(k);else showArchive()},duel:showDuel,rank:()=>showRanking('d'),inv:()=>inviteFriends(),ch:()=>showChallenges(),hlp:()=>showHelps()};
+function bindNext(){const act={star:XM.startStar,p4:startP4,arch:()=>{const k=oldestPending();if(k)enterArch(k);else showArchive()},duel:showDuel,rank:()=>showRanking('d'),inv:()=>inviteFriends(),ch:()=>showChallenges(),hlp:()=>showHelps()};
   document.querySelectorAll('[data-nx]').forEach(b=>b.onclick=act[b.dataset.nx]);
   clearInterval(cdownT);cdownT=setInterval(()=>{const c=$('cdown');if(!c){clearInterval(cdownT);return}c.textContent='Nowe hasła za '+untilMidnight()},20000)}
 // ---- v17.6: Wyzwania z rankingu (Firestore: challenges, chset)
@@ -2216,7 +2339,7 @@ function helpGive(x){const t=store.get('sd2_day',null),my=t&&t.d===dayNo()?norm(
     catch(e){console.warn('pomoc',e);$('hGo').disabled=false;$('hGo').textContent='Wyślij podpowiedź';toast('Nie udało się wysłać. Prośba mogła zostać anulowana.',3000)}}}
 
 // ---- v19.1: zgłoszenia graczy (kolekcja reports), kosz (trash), kopia bazy, powitanie, zajęty nick
-const VER='20.5.8';
+const VER='21.0.0';
 const NICK_MSG='Ten pseudonim już gra w rankingu. Jeśli to Ty na innym urządzeniu albo w ikonie na pulpicie, przenieś wyniki: menu ☰ → Przenieś wyniki. Jeśli nie, wybierz inny pseudonim.';
 const nickKey=v=>'n-'+String(v).trim().toLowerCase().replace(/ /g,'~');
 async function nickClaim(v){try{const {F,db,uid}=await fb();const ref=F.doc(db,'nicks',nickKey(v));let d=null;
@@ -2388,35 +2511,57 @@ async function rkTileFill(){const el=$('rkTile');if(!el)return;let r=null;try{r=
 function showWelcome(){open(`${logo()}<h2>Witaj w Literiadzie!</h2>
   <div class="wl"><div><b>1</b><span>Odgadnij 5-literowe słowo w 6 próbach.</span></div><div><b>2</b><span>Kolory podpowiadają: <i style="background:${COL.hit}">zielony</i> litera na swoim miejscu, <i style="background:${COL.near}">żółty</i> litera jest w słowie, <i style="background:${COL.miss}">szary</i> litery nie ma.</span></div><div><b>3</b><span>Codziennie 3 poziomy: każdy kolejny trudniejszy i wyżej punktowany.</span></div></div>
   <div class="actions"><button class="main" id="aClose">Zagraj</button><button id="wFull">Pełna instrukcja</button></div>`);$('wFull').onclick=showHelp}
+// v21.0: krótka karta (3 punkty) + „Więcej” z pełną listą
 function showNews(){open(`<div class="step">Co nowego</div><h2>Literiada ${VER}</h2><ul class="news">
-  <li><b>Spokojniejsze kolory.</b> Rankingi i podsumowanie dnia w stonowanych barwach.</li>
-  <li><b>Snajperzy 🎯.</b> Nowa klasyfikacja za hasło odgadnięte w 1. lub 2. próbie. Tytuły: Amor, Robin Hood, Wilhelm Tell i Sokole Oko.</li>
-  <li><b>Sparingi ⚔️.</b> Jeśli rywal nie odgadnie Twojego hasła z pojedynku albo wyzwania w 6 próbach, punkty za słowo trafiają do Ciebie, za wyzwania z rankingu podwójnie. Osobna klasyfikacja, ranking główny bez zmian.</li>
-  <li><b>Ranking dnia.</b> Na górze rankingu codziennie inna klasyfikacja, pod nią ranking punktowy dnia. Pod każdym rankingiem przycisk „Na X”, żeby się pochwalić.</li>
-  <li><b>Czytelniejsze podsumowanie dnia.</b> Mniej przycisków, miejsca w rankingu zaraz pod punktami, jeden przycisk „Udostępnij wynik”.</li>
-  <li><b>Słowo tygodnia i Słowo miesiąca 📖.</b> W niedzielę i 1. dnia miesiąca gra pokaże najtrudniejsze hasło: ile osób je odgadło.</li>
-  <li><b>Mocniejsze dźwięki zegara.</b> Gong i cykanie na start, dzwoneczek co minutę, trzask drzwi na koniec czasu z bonusem.</li>
-  <li><b>Bezpieczeństwo.</b> Dodatkowa ochrona rankingu przed zalewaniem bazy przez boty. Dla graczy nic się nie zmienia.</li>
-  <li><b>Większa plansza.</b> Poziomy, zegar, Joker, pomoc i koło ratunkowe są teraz w kolumnie po lewej stronie planszy, więc litery mają więcej miejsca.</li>
-  <li><b>Bez przycisku Start.</b> Zegar bonusu rusza po wpisaniu pierwszej litery, jak wcześniej.</li>
-  <li><b>Dźwięki zegara bonusu.</b> Cykanie na start, gong co minutę, podwójny gong na ostatnią minutę, tykanie w ostatnich 10 sekundach i dzwonek na koniec. Wyłączysz je w Ustawieniach.</li>
-  <li><b>Menu o regulowanej szerokości (komputer).</b> Przeciągnij niebieską belkę przy menu, a osobna zielona belka przesuwa okno gry. Dwuklik wraca do ustawień domyślnych.</li>
-  <li><b>Jedno okno naraz.</b> Gra otwarta w kilku oknach lub kartach mogła nadpisać wynik z innego okna. Teraz działa tylko jedno okno, a w drugim pojawia się komunikat z przyciskiem „Przejmij grę tutaj”.</li>
-  <li><b>Czytelny jasny motyw.</b> Ranking, podium i menu mają teraz osobną, jasną paletę, a starsze przeglądarki pokazują wszystko poprawnie. Gra bierze motyw z Twojego systemu, a w przeglądarkach z X i Messengera zostaje ciemna. Zmienisz go w Ustawieniach.</li>
-  <li><b>Poprawka belki (komputer).</b> Belka przy oknie gry jest teraz szersza i wyraźniejsza, a w Ustawieniach jest przycisk „Gra na komputerze: na środku / przy menu”, który robi to samo jednym kliknięciem.</li>
-  <li><b>Okno wyniku po poziomie.</b> Zaraz po zakończeniu poziomu na kilka sekund pojawia się podsumowanie z rozpisaną punktacją i Twoimi miejscami w rankingu, a potem zwykły ekran końcowy. Dotknięcie przechodzi dalej od razu.</li>
-  <li><b>Belka przy menu (komputer).</b> Na szerokim ekranie możesz przeciągnąć pionową belkę przy oknie gry i przybliżyć grę do menu. Dwuklik wraca do środka.</li>
-  <li><b>Wyraźniejsze okna klasyfikacji.</b> Sigmy i Prokrastynatorzy mają ciemne tło okna, odcięte od kafelków.</li>
-  <li><b>Motyw.</b> Jasny lub ciemny motyw przełączysz w Ustawieniach.</li>
-  <li><b>Wyraźniejszy ranking i menu.</b> Wyższy kontrast zakładek, wierszy, tytułów i przycisku Wyzwij.</li>
-  <li><b>Błysk geniuszu 💡 i Za pięć dwunasta ⏳.</b> Trzy zielone litery w pierwszej minucie poziomu albo w ostatniej minucie czasu z bonusem trafiają do nowych klasyfikacji: <b>Sigmy</b> i <b>Prokrastynatorzy</b>. Bez punktów, dla zabawy, z tytułami od Iskry do Sigmy i od Odkładacza do Wielkiego Prokrastynatora. Znajdziesz je w Rankingu.</li>
-  <li><b>Kolorowe menu i wyraźniejsze rankingi.</b> Każda grupa w menu ma swój kolor, zakładki rankingu są wyraźniejsze, podium świeci złotem, srebrem i brązem, a Prokrastynatorzy mają niebieskie tło.</li>
-  <li><b>Unikalne pseudonimy.</b> Dwóch graczy nie może już mieć tego samego pseudonimu w rankingu.</li>
-  <li><b>Z poprzedniej wersji:</b> nowe, uporządkowane menu. Opcje są pogrupowane: Wyniki, Graj więcej, Ze znajomymi, Pomoc, a rzadziej używane schowaliśmy w zwijanych Ustawieniach.</li>
-  <li><b>„Czeka na Ciebie” na górze menu.</b> Wyzwania, prośby o pomoc i zaległe dni w archiwum, z licznikami, zawsze pod ręką.</li>
-  <li><b>Lepsza czytelność.</b> Wyraźniejsze przyciski, a ranking mieści się w całości także na wąskich telefonach.</li>
-  <li><b>Przypominamy:</b> w podsumowaniu dnia widzisz swoje miejsca w rankingu, a przez „Pomoc – napisz do admina” zgłosisz każdy problem.</li></ul>
-  <div class="actions"><button class="main" id="aClose">Gramy!</button></div>`)}
+  <li><b>🎄 Świąteczna choinka.</b> Od Wigilii do Sylwestra każde odgadnięte hasło wiesza na Twojej choince nową bombkę. Choinkę otworzysz ikoną w nagłówku.</li>
+  <li><b>📅 Sezon 2026.</b> W rankingu obok „Łącznie” jest zakładka Sezon 2026. Zamyka się 31.12 o 23:59, a każda bombka doda wtedy 15 pkt. Potem rusza Sezon 2027.</li>
+  <li><b>⚔️ Pojedynki pod ręką.</b> Nowa ikona w nagłówku z czerwoną kropką, gdy czeka na Ciebie wyzwanie, i przycisk „Pojedynek” w podsumowaniu dnia.</li></ul>
+  <button class="linkbtn" id="nMore" aria-expanded="false" style="padding:4px 0">Więcej ▾</button>
+  <ul class="news" id="nList" hidden>
+  <li><b>🎁 Prezent dnia.</b> Przy każdym odgadniętym haśle w Święta prezent się rozpakowuje i wiesza bombkę. Bombka w każdy dzień 24–31.12 daje odznakę „Pełna choinka”.</li>
+  <li><b>⭐ Gwiazdka 25.12.</b> W Boże Narodzenie po poziomie 3 czeka dodatkowe świąteczne hasło. Nagrodą jest złota gwiazda na czubek choinki.</li>
+  <li><b>🎆 Sylwester.</b> 31.12 od 23:00 odliczanie do północy, potem fajerwerki i mistrz Sezonu 2026.</li>
+  <li><b>Ranking świąteczny.</b> Karta „Moja choinka” pokazuje TOP 10. Przy tej samej liczbie bombek wyżej jest ten, kto szybciej zdobył ostatnią.</li>
+  <li><b>Kolory bombek.</b> Każdy dzień ma swój kolor: biała, żółta, pomarańczowa, czerwona, niebieska, fioletowa i różowa. Na choince mieści się 56 bombek.</li>
+  <li><b>Pochwal się choinką.</b> Obrazek choinki wyślesz przez dowolną aplikację albo jako wpis na X.</li>
+  <li><b>Świąteczne dźwięki.</b> Dzwoneczek przy nowej bombce i kilka nut „Cichej nocy” przy otwarciu choinki. Wyciszenie gry wycisza też je.</li>
+  <li><b>Etykiety w archiwum.</b> Podsumowanie dnia z archiwum pokazuje zdobyte Błyski geniuszu i Snajpera.</li>
+  <li><b>Gra na luzie i pojedynki</b> nie dają bombek. Bombkę daje hasło dnia i archiwum, także odgadnięte kołem ratunkowym.</li></ul>
+  <div class="actions"><button class="main" id="aClose">Gramy!</button></div>`);
+  $('nMore').onclick=()=>{const l=$('nList'),o=l.hidden;l.hidden=!o;$('nMore').textContent=o?'Mniej ▴':'Więcej ▾';$('nMore').setAttribute('aria-expanded',String(o))}}
+// ---- v21.0: karta zamknięcia Sezonu 2026 – raz dziennie 29–31.12 do 23:59
+function s26Due(){const k=todayKey();return k>='2026-12-29'&&k<='2026-12-31'&&!SZ.closed()&&!RX()&&Object.keys(store.get('sd2_hist',{})).length>0&&store.get('sd2_s26n','')!==k}
+
+// ---- v21.0 Sylwester: odliczanie 31.12 od 23:00, fajerwerki o północy, karta „Szczęśliwego 2027” (zero zapisów do bazy)
+const NY={t0:Date.parse('2027-01-01T00:00:00+01:00'),from:Date.parse('2026-12-31T23:00:00+01:00'),
+  q(x){try{return location.search.includes('sylw='+x)}catch(e){return false}},
+  init(){if(NY.q('cd')){NY.t0=Date.now()+15000;NY.from=Date.now()-1000}
+    const now=Date.now();if(now>=NY.from&&now<NY.t0){NY.iv=setInterval(NY.tick,500);NY.tick()}},
+  tick(){const left=NY.t0-Date.now();let b=$('nyBar');
+    if(left<=0){clearInterval(NY.iv);if(b)b.remove();NY.boom();setTimeout(()=>{store.set('sd2_ny',1);NY.card()},1200);return}
+    if(!b){b=document.createElement('div');b.id='nyBar';document.body.appendChild(b)}
+    const x=Math.ceil(left/1000),h=Math.floor(x/3600),m=Math.floor(x%3600/60),sc=x%60;
+    b.textContent='🎆 Do Nowego Roku: '+(h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(sc).padStart(2,'0')},
+  due(){if(NY.q('1'))return true;const k=todayKey();return Date.now()>=NY.t0&&k<='2027-01-06'&&!store.get('sd2_ny',0)},
+  boom(){if(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;if($('nyFx'))return;
+    const c=document.createElement('canvas');c.id='nyFx';c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);const g=c.getContext('2d'),P=[],C=['#f5c542','#ff8a00','#d62828','#2f7de1','#12a150','#ff6fb5','#ffffff'];
+    let t=0;try{SFX.carol()}catch(e){}
+    function burst(){const x=c.width*(.15+Math.random()*.7),y=c.height*(.15+Math.random()*.35),col=C[Math.floor(Math.random()*C.length)];for(let i=0;i<48;i++){const a=i/48*6.283,v=2+Math.random()*3;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:60+Math.random()*30,col})}}
+    function fr(){t++;if(t%22===1&&t<200)burst();g.clearRect(0,0,c.width,c.height);
+      for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.vx*=.985;p.l--;if(p.l<=0){P.splice(i,1);continue}g.globalAlpha=Math.min(1,p.l/40);g.fillStyle=p.col;g.fillRect(p.x,p.y,3,3)}
+      if(t<320)requestAnimationFrame(fr);else c.remove()}
+    requestAnimationFrame(fr)},
+  card(){const v=SZ.mine('s6');
+    open(`<div class="step">Nowy Rok</div><h2>🎆 Szczęśliwego 2027!</h2><p>Sezon 2026 zamknięty. Twój wynik: <b>${v} pkt</b> (z bombkami).</p><div id="nyChamp"><p class="sub">Szukam mistrza Sezonu 2026…</p></div><p class="sub">Od dziś liczy się Sezon 2027. Zakładka „Łącznie” się nie zmienia.</p>
+    <div class="actions"><button class="main" id="aClose">Gramy w 2027!</button><button id="nyRk">Zobacz Sezon 2026</button></div>`);
+    $('nyRk').onclick=()=>showRanking('s6');NY.boom();
+    fb().then(async({F,db})=>{const c=await SZ.load(F,db);let best=null;for(const id in c.m){const z=c.m[id],p=(+z.a||0)+15*(+c.bb[id]||0);if(!best||p>best.p)best={n:z.n,p}}
+      const el=$('nyChamp');if(el)el.innerHTML=best?`<p>🏆 Mistrz Sezonu 2026: <b>${esc(best.n||'Gracz')}</b> (${best.p} pkt). Gratulacje!</p>`:'<p class="sub">Mistrza sprawdzisz w zakładce Sezon 2026.</p>'}).catch(()=>{const el=$('nyChamp');if(el)el.innerHTML='<p class="sub">Mistrza sprawdzisz w zakładce Sezon 2026.</p>'})}};
+function showS26(){const k=todayKey(),last=k==='2026-12-31',v=SZ.vals(),nb=Object.keys((store.get('sd2_xmas',{})||{}).b||{}).length;
+  open(`<div class="step">Sezon 2026</div><h2>📅 ${last?'Dziś o 23:59 zamykamy Sezon 2026':'Sezon 2026 kończy się 31.12 o 23:59'}</h2>
+  <p>Twój Sezon 2026: <b>${v.a} pkt</b>. Bombki na choince: <b>${nb}</b>${nb?' → przy zamknięciu dostaniesz <b>+'+nb*15+' pkt</b>':''}.</p>
+  <p>Każda bombka to 15 pkt doliczonych do tabeli Sezonu 2026. ${last?'Masz jeszcze dziś czas na kolejne bombki: hasła dnia i archiwum.':'Do Sylwestra każde odgadnięte hasło dnia i z archiwum dokłada bombkę.'} Wynik Sezonu 2026 zostanie potem zamrożony, a od 1 stycznia rusza Sezon 2027. Zakładka „Łącznie” się nie zmienia.</p>
+  <div class="actions"><button class="main" id="aClose">Gramy!</button><button id="s26Rk">Zobacz Sezon 2026</button></div>`);$('s26Rk').onclick=()=>showRanking('s6')}
 function greet(){if(!$('ov').hidden)return;const h=store.get('sd2_hist',{});
   if(store.get('sd2_ver','')!==VER){const nw=nvMM(store.get('sd2_ver',''))!==nvMM(VER);store.set('sd2_ver',VER);if(nw&&Object.keys(h).length){showNews();return}}
   if(store.get('sd2_greet','')===todayKey())return;store.set('sd2_greet',todayKey());
@@ -2442,7 +2587,7 @@ async function doInstall(){if(instEv){const ev=instEv;instEv=null;try{ev.prompt(
     :'W Chrome lub Edge kliknij ikonkę instalacji (monitor ze strzałką) po prawej stronie paska adresu. Możesz też otworzyć menu <b>⋮</b> i wybrać opcję instalacji strony jako aplikacji.';
   open(`<div class="step">Ikona na pulpicie</div><h2>${ic('install',22)} Literiada jak aplikacja</h2>${logo()}<p>Dodaj grę na ekran telefonu albo pulpit komputera. Otworzysz ją jednym dotknięciem z ikony, w osobnym oknie, bez paska przeglądarki. Wyniki zostają te same.</p><p>${how}</p><div class="actions"><button class="main" id="aClose">OK</button></div>`)}
 function newFree(){const pool=L[freeLvl];let a;do{a=pool[Math.floor(Math.random()*pool.length)]}while(a===answer);answer=a;guesses=[];cur='';done=false;paint();fitBoard()}
-function setMode(m){mode=m;close();endDuel();
+function setMode(m){mode=m;close();endDuel();XM.st=0;
   if(m==='day'){loadDay();loadDayLevel()}else{freeLvl=lvl;newFree()}}
 
 document.addEventListener('keydown',e=>{
@@ -2474,6 +2619,7 @@ $('sRank').innerHTML=ic('trophy',20)+'Ranking graczy';$('sRank').onclick=sideGo(
 $('sStats').innerHTML=ic('chart',20)+'Podsumowanie i wyniki';$('sStats').onclick=sideGo(()=>{if(mode==='free')setMode('day');showStats()});
 $('sArch').innerHTML=ic('cal',20)+'Archiwum<span class="badge" id="arBadge" hidden></span>';$('sArch').onclick=sideGo(showArchive);
 $('sDuel').innerHTML=ic('fencer',20)+'Pojedynek';$('sDuel').onclick=sideGo(showDuel);
+$('bDuel').innerHTML=ic('rapier',20)+'<span class="badge" id="dBadge" hidden></span>';$('bDuel').onclick=duelGo;
 $('sCh').innerHTML=ic('rapier',20)+'Wyzwania<span class="badge" id="chBadge" hidden></span>';$('sCh').onclick=sideGo(()=>showChallenges());
 chOptLabel();$('sChOpt').onclick=sideGo(chOptToggle);
 $('sHlp').innerHTML=ic('hand',20)+'Prośby o pomoc<span class="badge" id="hlBadge" hidden></span>';$('sHlp').onclick=sideGo(()=>showHelps());
@@ -2500,7 +2646,7 @@ themeLabel();
 $('sInv').innerHTML=ic('send',20)+'Zaproś do gry';$('sX').innerHTML='<span style="font:900 1.15rem var(--body);width:20px;text-align:center">𝕏</span>Obserwuj nas na X';$('sInv').onclick=sideGo(()=>inviteFriends());
 if(mqWide.addEventListener)mqWide.addEventListener('change',()=>{sideSet(isWide()&&store.get('sd2_side',true));posSplit()});
 if(isWide()&&store.get('sd2_side',true))sideSet(true);
-$('bJoker').onclick=jokerClick;$('bHelp').onclick=helpClick;$('bKolo').onclick=offerKolo;$('bSnd').onclick=()=>{SFX.unlock();SFX.toggle();sndIcon()};sndIcon();$('bStats').onclick=()=>{setMode('day');toast('Wracasz do haseł dnia')};
+$('bJoker').onclick=jokerClick;$('bHelp').onclick=helpClick;$('bKolo').onclick=offerKolo;$('bSnd').onclick=()=>{SFX.unlock();SFX.toggle();sndIcon()};sndIcon();XM.init();NY.init();$('bStats').onclick=()=>{setMode('day');toast('Wracasz do haseł dnia')};
 // ---- v14: duże ekrany (Full HD+, 2K, 4K) – proporcjonalne powiększenie całej gry
 let ZS=1;
 function fitScale(){const w=innerWidth,h=innerHeight;let s=1;
@@ -2518,6 +2664,7 @@ else if(startDuelFromHash()||startResultFromHash()){store.set('sd2_seen',true)}
 else if(!store.get('sd2_seen',false)){store.set('sd2_seen',true);store.set('sd2_ver',VER);showWelcome()}
 else if(store.get('sd2_moved',0))showMoved();
 else if(store.get('sd2_ver','')!==VER&&nvMM(store.get('sd2_ver',''))!==nvMM(VER)&&Object.keys(store.get('sd2_hist',{})).length){store.set('sd2_ver',VER);showNews()}
+else if(NY.due()){store.set('sd2_ny',1);NY.card()}else if(s26Due()){store.set('sd2_s26n',todayKey());showS26()}
 else if(wsDue()&&Object.keys(store.get('sd2_hist',{})).length){const k=wsDue();store.set('sd2_ws_seen',todayKey());showWordCard(k)}
 else if(done3(day)&&lvl!==3)showStats();
 else setTimeout(menuHint,800);
@@ -2526,7 +2673,8 @@ if(store.get('sd2_nick',''))setTimeout(rankSync,3000);
 setTimeout(chNotify,3500);
 setTimeout(hlNotify,4500);setInterval(()=>{if(!document.hidden)hlNotify()},90000);setTimeout(helpWatch,5000);instLabel();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){helpPoll()}});
-if('serviceWorker' in navigator&&location.protocol==='https:'&&!inFrame)addEventListener('load',()=>{navigator.serviceWorker.getRegistration().catch(e=>console.warn('sw',e))});
+// STAGING: bez Service Workera, stary SW tej ścieżki wyrejestrowany
+if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{if(new URL(r.scope).pathname.startsWith(location.pathname.replace(/[^/]*$/,'')))r.unregister()})).catch(()=>{});
 setTimeout(admLoad,2500);
 addEventListener('hashchange',()=>{if(location.hash==='#statystyki'){clearHash();showAdminStats()}else if(location.hash==='#ranking'){clearHash();showRanking()}else if(/^#p=/.test(location.hash)){close();startDuelFromHash()}else if(/^#r=/.test(location.hash)){close();startResultFromHash()}});
 </script>
