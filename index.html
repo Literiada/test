@@ -1166,7 +1166,7 @@ function updBadge(){const n=archPending(),b=$('arBadge');if(!b)return;b.hidden=!
     w.hidden=!L.length;w.innerHTML=L.length?'<div class="shdr">Czeka na Ciebie</div>'+L.map(x=>`<button class="sitem" data-wt="${x[1]}">${ic(x[2],20)}${x[3]}<span class="badge">${x[0]}</span></button>`).join(''):'';
     w.querySelectorAll('[data-wt]').forEach(b=>b.onclick=()=>{const t=$(b.dataset.wt);if(t)t.click()})}
   const d=$('mDot');if(d)d.hidden=!(n||c||hc||rc)||document.body.classList.contains('side-on')}
-function close(){$('ov').hidden=true;updBadge();setTimeout(menuHint,400)}
+function close(){$('ov').hidden=true;updBadge();setTimeout(menuHint,400);if(typeof NY!=='undefined'&&NY.pend)setTimeout(()=>{if(NY.pend&&!NY.busy())NY.go()},300)}
 function open(html){document.querySelectorAll('.hint').forEach(h=>h.remove());$('card').innerHTML=html;$('ov').hidden=false;const c=$('aClose');if(c)c.onclick=close}
 
 
@@ -2538,18 +2538,27 @@ const NY={t0:Date.parse('2027-01-01T00:00:00+01:00'),from:Date.parse('2026-12-31
   init(){if(NY.q('cd')){NY.t0=Date.now()+15000;NY.from=Date.now()-1000}
     const now=Date.now();if(now>=NY.from&&now<NY.t0){NY.iv=setInterval(NY.tick,500);NY.tick()}},
   tick(){const left=NY.t0-Date.now();let b=$('nyBar');
-    if(left<=0){clearInterval(NY.iv);if(b)b.remove();NY.boom();setTimeout(()=>{store.set('sd2_ny',1);NY.card()},1200);return}
+    if(left<=0){clearInterval(NY.iv);if(b)b.remove();if(NY.busy()){NY.pend=1;NY.boom();toast('🎆 Szczęśliwego 2027!',3500);return}NY.go();return}
     if(!b){b=document.createElement('div');b.id='nyBar';document.body.appendChild(b)}
     const x=Math.ceil(left/1000),h=Math.floor(x/3600),m=Math.floor(x%3600/60),sc=x%60;
     b.textContent='🎆 Do Nowego Roku: '+(h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(sc).padStart(2,'0')},
+  // v21.0: w trakcie poziomu o północy tylko fajerwerki w tle i napis, karta po zakończeniu poziomu
+  busy(){try{return $('ov').hidden&&!done&&(guesses.length>0||cur.length>0||(mode!=='free'&&!!day&&!!day.t[lvl]&&!day.res[lvl]))}catch(e){return false}},
+  go(){NY.pend=0;NY.boom();setTimeout(()=>{store.set('sd2_ny',1);NY.card()},1200)},
   due(){if(NY.q('1'))return true;const k=todayKey();return Date.now()>=NY.t0&&k<='2027-01-06'&&!store.get('sd2_ny',0)},
+  // fajerwerki ok. 60 s: salwy co ~0,7 s, w finale gęściej, ostatnie 3 s wygaszanie; nie blokują klikania
   boom(){if(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;if($('nyFx'))return;
-    const c=document.createElement('canvas');c.id='nyFx';c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);const g=c.getContext('2d'),P=[],C=['#f5c542','#ff8a00','#d62828','#2f7de1','#12a150','#ff6fb5','#ffffff'];
-    let t=0;try{SFX.carol()}catch(e){}
-    function burst(){const x=c.width*(.15+Math.random()*.7),y=c.height*(.15+Math.random()*.35),col=C[Math.floor(Math.random()*C.length)];for(let i=0;i<48;i++){const a=i/48*6.283,v=2+Math.random()*3;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:60+Math.random()*30,col})}}
-    function fr(){t++;if(t%22===1&&t<200)burst();g.clearRect(0,0,c.width,c.height);
-      for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.vx*=.985;p.l--;if(p.l<=0){P.splice(i,1);continue}g.globalAlpha=Math.min(1,p.l/40);g.fillStyle=p.col;g.fillRect(p.x,p.y,3,3)}
-      if(t<320)requestAnimationFrame(fr);else c.remove()}
+    const c=document.createElement('canvas');c.id='nyFx';const dpr=Math.min(2,devicePixelRatio||1);c.width=innerWidth*dpr;c.height=innerHeight*dpr;c.style.width='100%';c.style.height='100%';document.body.appendChild(c);
+    const g=c.getContext('2d'),P=[],C=['#f5c542','#ff8a00','#d62828','#2f7de1','#12a150','#ff6fb5','#ffffff','#8e44c9','#7fe7ff'],DUR=NY.DUR||60000,t0=performance.now();let nx=0;try{SFX.carol()}catch(e){}
+    function burst(){const x=c.width*(.1+Math.random()*.8),y=c.height*(.1+Math.random()*.4),col=C[Math.floor(Math.random()*C.length)],col2=Math.random()<.4?C[Math.floor(Math.random()*C.length)]:col,n=60+Math.floor(Math.random()*50),sp=(2.2+Math.random()*2.5)*dpr;
+      for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.1,v=sp*(.6+Math.random()*.6);P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:70+Math.random()*50,m:120,col:i%2?col:col2,r:(1.5+Math.random()*2)*dpr})}}
+    function fr(now){const el=now-t0;if(!c.isConnected)return;
+      if(el<DUR-3000&&el>=nx){burst();if(el>DUR-15000||Math.random()<.25)burst();nx=el+(el>DUR-15000?350:700)}
+      g.globalCompositeOperation='destination-out';g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='lighter';
+      for(let k=P.length-1;k>=0;k--){const p=P[k];p.x+=p.vx;p.y+=p.vy;p.vy+=.045*dpr;p.vx*=.985;p.vy*=.99;p.l--;if(p.l<=0){P.splice(k,1);continue}
+        g.globalAlpha=Math.min(1,p.l/40);g.fillStyle=p.col;g.beginPath();g.arc(p.x,p.y,p.r,0,6.283);g.fill()}
+      g.globalAlpha=1;c.style.opacity=el>DUR-3000?String(Math.max(0,(DUR-el)/3000)):'1';
+      if(el<DUR)requestAnimationFrame(fr);else c.remove()}
     requestAnimationFrame(fr)},
   card(){const v=SZ.mine('s6');
     open(`<div class="step">Nowy Rok</div><h2>🎆 Szczęśliwego 2027!</h2><p>Sezon 2026 zamknięty. Twój wynik: <b>${v} pkt</b> (z bombkami).</p><div id="nyChamp"><p class="sub">Szukam mistrza Sezonu 2026…</p></div><p class="sub">Od dziś liczy się Sezon 2027. Zakładka „Łącznie” się nie zmienia.</p>
