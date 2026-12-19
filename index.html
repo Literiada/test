@@ -655,7 +655,9 @@ body.startp .board{opacity:.25}
 .xbadge{display:inline-block;margin:6px auto 0;padding:4px 10px;border-radius:999px;background:#14532d;border:2px solid #f2b84b;color:#fff;font-weight:800;font-size:14px}
 .xstarw{filter:drop-shadow(0 0 6px #ffd700)}
 #nyBar{font-weight:800;color:#c98a00;white-space:nowrap}
-#nyFx{position:fixed;inset:0;z-index:9500;pointer-events:none}
+#nyFx{position:fixed;inset:0;z-index:0;pointer-events:none}
+body>#nyFx{z-index:25}
+#ov>#card{position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){.xgift,.xin{animation:none}.xgift{display:none}}
 .xnew{animation:xpop .9s ease-out both;transform-origin:center;transform-box:fill-box}
 @keyframes xpop{0%{transform:scale(0)}70%{transform:scale(1.35)}100%{transform:scale(1)}}
@@ -753,6 +755,11 @@ const START=Date.UTC(2026,9,25), DAY=864e5;
 const $=id=>document.getElementById(id);
 // ---- Ikony SVG (zamiast emoji, które na starszych Windowsach pokazują się jako puste prostokąty)
 const SVG={
+  star:'<path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="currentColor"/>',
+  spark:'<path d="M12 2v5M12 17v5M2 12h5M17 12h5M4.9 4.9l3.5 3.5M15.6 15.6l3.5 3.5M4.9 19.1l3.5-3.5M15.6 8.4l3.5-3.5"/>',
+  tree:'<path d="M12 2l5 7h-3l4 6h-4l3 5H7l3-5H6l4-6H7z" fill="currentColor" stroke="none"/><path d="M12 20v2"/>',
+  medal:'<circle cx="12" cy="15" r="5"/><path d="M8.5 11L6 3h4l2 5 2-5h4l-2.5 8"/>',
+  calx:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
   cal:'<path d="M4 6h16v14H4z"/><path d="M4 10.5h16M8.5 3.5v5M15.5 3.5v5"/><path d="M8 14h2M14 14h2M8 17h2"/>',
   sndOn:'<path d="M4 9.5h4l5-4v13l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>',
   sndOff:'<path d="M4 9.5h4l5-4v13l-5-4H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>',
@@ -959,7 +966,7 @@ function offerKolo(){if(!canKolo())return;
 function paintLevels(){
   const play=mode!=='free', L0=play?lvl:freeLvl;
   $('lvName').innerHTML=brandT();
-  const lvTxt=duel?'Pojedynek · od: '+esc(duel.f):XM.st?'⭐ Gwiazdka':L0===3?'Niespodzianka':LV[L0].n+(play?'/3':'');
+  const lvTxt=duel?'Pojedynek · od: '+esc(duel.f):XM.st?'Gwiazdka':L0===3?'Niespodzianka':LV[L0].n+(play?'/3':'');
   $('bStats').hidden=mode==='day';
   const isWon=play?day.res[L0]==='won':(guesses.length&&guesses[guesses.length-1].w===answer);
   const att=done?(isWon?'Odgadnięte':'Hasło: '+answer.toUpperCase()):attemptLabel();
@@ -1076,7 +1083,7 @@ function finish(won){
     if(won&&mode==='day'&&!RX()&&!kolo&&guesses.length<=2){const o=klStore(),dk=curKey(),before=klSum('sn',0,9e15);o.sn[dk]=Math.min(4,(+o.sn[dk]||0)+1);
       if(guesses.length===1)o.f1[dk]=Math.min(4,(+o.f1[dk]||0)+1);store.set('sd2_klas',o);snGot=klTitle('sn',before+1)!==klTitle('sn',before)?'t':'y'}
     if(mode==='day'){const ot=store.get('sd2_ontime',{});ot[curKey()]=1;const ks=Object.keys(ot).sort();while(ks.length>400)delete ot[ks.shift()];store.set('sd2_ontime',ot)}
-    if(won&&XM.on()){XM.newK=XM.add(curKey(),lvl);if(XM.newK)XM.push()}rankSync();refPush();if(mode==='day'&&lvl<4)wsPush(curKey(),lvl,won,guesses.length);
+    if(won&&(XM.on()||XM.archOk())){XM.newK=XM.add(curKey(),lvl);if(XM.newK)XM.push()}rankSync();refPush();if(mode==='day'&&lvl<4)wsPush(curKey(),lvl,won,guesses.length);
   }
   if(duel){duelSave({g:guesses,res:won?'won':'lost',pts:won?pointsFor(answer,guesses.length):0});const nk=store.get('sd2_nick','');
     const dn=nk||cleanName(store.get('sd2_duel_name',''),'Gracz');
@@ -1170,12 +1177,13 @@ function updBadge(){const n=archPending(),b=$('arBadge');if(!b)return;b.hidden=!
     w.hidden=!L.length;w.innerHTML=L.length?'<div class="shdr">Czeka na Ciebie</div>'+L.map(x=>`<button class="sitem" data-wt="${x[1]}">${ic(x[2],20)}${x[3]}<span class="badge">${x[0]}</span></button>`).join(''):'';
     w.querySelectorAll('[data-wt]').forEach(b=>b.onclick=()=>{const t=$(b.dataset.wt);if(t)t.click()})}
   const d=$('mDot');if(d)d.hidden=!(n||c||hc||rc)||document.body.classList.contains('side-on')}
-function close(){$('ov').hidden=true;updBadge();setTimeout(menuHint,400);if(typeof NY!=='undefined'&&NY.pend)setTimeout(()=>{if(NY.pend&&!NY.busy())NY.go()},300)}
-function open(html){document.querySelectorAll('.hint').forEach(h=>h.remove());$('card').innerHTML=html;$('ov').hidden=false;const c=$('aClose');if(c)c.onclick=close}
+function close(){$('ov').hidden=true;try{const f=$('nyFx');if(f&&(f.parentNode===$('ov')||!NY.bg))f.remove()}catch(e){}updBadge();setTimeout(menuHint,400);if(typeof NY!=='undefined'&&NY.pend)setTimeout(()=>{if(NY.pend&&!NY.busy())NY.go()},300)}
+function open(html){try{const f=$('nyFx');if(f&&f.parentNode===$('ov')&&!/Szczęśliwego 2027/.test(html))f.remove()}catch(e){}document.querySelectorAll('.hint').forEach(h=>h.remove());$('card').innerHTML=html;$('ov').hidden=false;const c=$('aClose');if(c)c.onclick=close}
 
 
 // ---- v21.0 Święta: choinka z bombkami (tylko localStorage)
 const XM={pre:'2026-12-20',from:'2026-12-24',to:'2026-12-31',end:Date.parse('2026-12-31T23:59:00+01:00'),col:['#ffffff','#f5c542','#ff8a00','#d62828','#2f7de1','#8e44c9','#ff6fb5'],
+  archOk(){const k=curKey();return mode==='arch'&&k>='2026-12-24'&&k<='2026-12-31'&&todayKey()<='2027-01-06'},
   on(){try{if(location.search.includes('xmas=1')||localStorage.getItem('sd2_xmas_force')==='1')return true}catch(e){}const k=todayKey();return k>=XM.from&&Date.now()<XM.end},
   look(){try{if(location.search.includes('xmas='))return true}catch(e){}if(XM.on())return true;const k=todayKey();return k>=XM.pre&&Date.now()<XM.end},
   get(){const o=store.get('sd2_xmas',{b:{}});if(!o.b||typeof o.b!=='object')o.b={};return o},
@@ -1193,7 +1201,7 @@ const XM={pre:'2026-12-20',from:'2026-12-24',to:'2026-12-31',end:Date.parse('202
   SD:'2026-12-25',SK:'2026-12-25_G',
   starDay(){try{if(location.search.includes('xmas=star'))return true}catch(e){}return XM.on()&&todayKey()===XM.SD},
   star(){return XM.get().b[XM.SK]!=null},
-  starAvail(){const o=XM.get();return mode==='day'&&!duel&&!!day&&XM.starDay()&&done3(day)&&!(o.s&&o.s.r)},
+  starAvail(){const o=XM.get();if(duel||!day||!done3(day)||(o.s&&o.s.r))return false;return (mode==='day'&&XM.starDay())||(mode==='arch'&&curKey()===XM.SD&&todayKey()<='2027-01-06')},
   starWord(){const n=dkN(XM.SD),len=L[2].length;return wordFor(2,n+Math.floor(len/3))},
   startStar(){close();endDuel();const o=XM.get();if(o.s&&o.s.r)return;if(!o.s||!Array.isArray(o.s.g))o.s={g:[]};store.set('sd2_xmas',o);
     mode='free';XM.st=1;freeLvl=2;answer=XM.starWord();guesses=o.s.g.filter(g=>g&&g.w&&Array.isArray(g.s)).slice(0,6);cur='';done=false;view=null;paint();fitBoard();toast('Gwiazdka: hasło świąteczne!',1800)},
@@ -1201,7 +1209,7 @@ const XM={pre:'2026-12-20',from:'2026-12-24',to:'2026-12-31',end:Date.parse('202
   starEnd(won){const o=XM.get();if(!o.s)o.s={g:[]};o.s.r=won?'won':'lost';o.s.n=guesses.length;
     if(won){o.b[XM.SK]=7;if(!o.d||typeof o.d!=='object')o.d={};}store.set('sd2_xmas',o);if(won)XM.push()},
   starRes(won){const w=`<span class="answer">${answer}</span>`;try{if(won)SFX.carol();else SFX.lose(0)}catch(e){}
-    open(`<div class="step">Gwiazdka · 25 grudnia</div><h2>${won?'⭐ Złota gwiazda zdobyta!':'Tym razem gwiazdka uciekła'}</h2>
+    open(`<div class="step">Gwiazdka · 25 grudnia</div><h2>${won?'<span style="color:#f5c542">'+ic('star',22)+'</span> Złota gwiazda zdobyta!':'Tym razem gwiazdka uciekła'}</h2>
     ${won?`<div class="xtree">${XM.svg(150)}<div class="xcnt">Gwiazda świeci na czubku Twojej choinki</div></div><p>${w}, odgadnięte w ${guesses.length}. próbie.</p><p class="sub">Złota gwiazda liczy się w rankingu świątecznym tak jak bombka.</p>`
       :`<p>Hasło: ${w}</p><p class="sub">Gwiazdka była tylko dziś. Bombki zbierasz dalej do 31.12.</p>`}
     <div class="actions"><button class="main" id="aStarEnd">Podsumowanie dnia</button>${won?'<button id="aStarTree">Moja choinka</button>':''}</div>`);
@@ -1213,7 +1221,7 @@ const XM={pre:'2026-12-20',from:'2026-12-24',to:'2026-12-31',end:Date.parse('202
     let s=`<svg width="${w}" height="${Math.round(w*1.15)}" viewBox="0 0 200 230" aria-hidden="true"><polygon points="100,20 40,110 160,110" fill="#1f6b3a"/><polygon points="100,55 30,160 170,160" fill="#2a8a4a"/><polygon points="100,95 20,200 180,200" fill="#1f6b3a"/><rect x="88" y="200" width="24" height="22" fill="#6b4423"/><polygon${st?' class="xstarw"':''} points="100,6 105,18 118,18 108,26 112,38 100,31 88,38 92,26 82,18 95,18" fill="${st?'#ffd700':'#f5c542'}"${st?' stroke="#fff8c4" stroke-width="1.5"':''}/>`;
     P.forEach((p,i)=>{const b=L[i],r=w<60?9:8,nw=b.k===newK;s+=`<g${nw?' class="xnew"':''}>${nw?`<circle cx="${p[0]}" cy="${p[1]}" r="${r+4}" fill="none" stroke="#ffd700" stroke-width="2.5" opacity=".9"/>`:''}<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${XM.col[b.c]}" stroke="#1b2a1f" stroke-width="1.8"/><circle cx="${p[0]-r*.35}" cy="${p[1]-r*.35}" r="${r*.3}" fill="#fff" opacity=".75"/></g>`});return s+'</svg>'},
   cnt(){const n=XM.list().filter(x=>x.k!==XM.SK).length;return n+' '+(n===1?'bombka':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'bombki':'bombek')+(XM.star()?' i złota gwiazda':'')},
-  card(){const pre=!XM.on();try{SFX.carol()}catch(e){}open(`<h2>Moja choinka</h2><div class="xtree xbig">${XM.svg(300)}</div><p class="xcnt">${pre?'Bombki od Wigilii!':XM.cnt()}</p>${pre?'':(XM.full()?'<p style="text-align:center"><span class="xbadge">🏅 Pełna choinka</span></p>':`<p class="sub" style="text-align:center">Dni z bombką: ${XM.dcnt()} z 8. Bombka w każdy dzień 24–31.12 = odznaka „Pełna choinka”.</p>`)}<p class="sub">${pre?'Od 24 do 31 grudnia każde odgadnięte hasło to nowa bombka na Twojej choince. Każdy dzień ma inny kolor.':'Każde odgadnięte hasło w Święta to nowa bombka. Każdy dzień ma inny kolor.'}</p><div id="xRank"></div><div class="actions">${pre||!XM.list().length?'':'<button id="xShare">Udostępnij choinkę</button><button id="xX">Moja choinka na X</button>'}<button class="main" id="aClose">Zamknij</button></div>`);if(!pre){XM.rank();if($('xShare')){$('xShare').onclick=XM.share;$('xX').onclick=XM.shareX}}},
+  card(){const pre=!XM.on();try{SFX.carol()}catch(e){}open(`<h2>Moja choinka</h2><div class="xtree xbig">${XM.svg(300)}</div><p class="xcnt">${pre?'Bombki od Wigilii!':XM.cnt()}</p>${pre?'':(XM.full()?'<p style="text-align:center"><span class="xbadge">'+ic('medal',16)+' Pełna choinka</span></p>':`<p class="sub" style="text-align:center">Dni z bombką: ${XM.dcnt()} z 8. Bombka w każdy dzień 24–31.12 = odznaka „Pełna choinka”.</p>`)}<p class="sub">${pre?'Od 24 do 31 grudnia każde odgadnięte hasło to nowa bombka na Twojej choince. Każdy dzień ma inny kolor.':'Każde odgadnięte hasło w Święta to nowa bombka. Każdy dzień ma inny kolor.'}</p><div id="xRank"></div><div class="actions">${pre||!XM.list().length?'':'<button id="xShare">Udostępnij choinkę</button><button id="xX">Moja choinka na X</button>'}<button class="main" id="aClose">Zamknij</button></div>`);if(!pre){XM.rank();if($('xShare')){$('xShare').onclick=XM.share;$('xX').onclick=XM.shareX}}},
   push(){const nick=store.get('sd2_nick','');if(!nick||store.get('sd2_moved',0)||!XM.on())return;const b=Math.min(32,XM.list().length);if(!b)return;
     fb().then(async({F,db})=>{const r=F.doc(db,'swieta',FBUID);let old=0;try{const g=await F.getDoc(r);if(g.exists())old=+g.data().b||0}catch(e){}
       if(b<=old)return;await F.setDoc(r,{n:String(nick).slice(0,20),b:Math.min(b,old+4),t:F.serverTimestamp()})}).catch(()=>{})},
@@ -1252,7 +1260,7 @@ function showResult(won,p){
     :won&&RX()&&mode!=='free'?`<div class="cel"><span style="font-size:64px;line-height:1">🌿</span><div class="msg">${pick(CHEER[mk])}<small>Odgadnięte w ${guesses.length}. próbie</small></div></div>`
     :won?`<div class="cel">${medal(mk)}<div class="msg">${pick(CHEER[mk])}<small>${medalName[mk][0].toUpperCase()+medalName[mk].slice(1)} za ${guesses.length}. próbę</small>${bolt}${mode==='day'?'<span>'+klBadges(lvl)+'</span>':''}</div></div>`
     :`<div class="cel"><span style="color:var(--near)">${ic('sun',64)}</span><div class="msg">${pick(CHEER.lost)}<small>${mode==='arch'?'W archiwum czekają kolejne dni.':'Każdy dzień to nowe hasła.'}</small></div></div>`;
-  const xm=won&&mode!=='free'&&XM.on()?(XM.newK?`<div class="xgift">${ic('gift',72)}</div>`:'')+`<div class="xtree${XM.newK?' xin':''}">${XM.svg(170,XM.newK)}<div class="xcnt">${XM.newK?'Prezent: nowa bombka! ':''}${XM.cnt()} na choince</div>${XM.fullNew?'<span class="xbadge">🏅 Pełna choinka! Bombka w każdy dzień Świąt</span>':''}</div>`:'';XM.fullNew=0;if(XM.newK)setTimeout(()=>{try{SFX.bell(0)}catch(e){}},1100);XM.newK=null;if(xm)XM.init();
+  const xm=won&&mode!=='free'&&(XM.on()||XM.newK)?(XM.newK?`<div class="xgift">${ic('gift',72)}</div>`:'')+`<div class="xtree${XM.newK?' xin':''}">${XM.svg(170,XM.newK)}<div class="xcnt">${XM.newK?'Prezent: nowa bombka! ':''}${XM.cnt()} na choince</div>${XM.fullNew?'<span class="xbadge">'+ic('medal',16)+' Pełna choinka! Bombka w każdy dzień Świąt</span>':''}</div>`:'';XM.fullNew=0;if(XM.newK)setTimeout(()=>{try{SFX.bell(0)}catch(e){}},1100);XM.newK=null;if(xm)XM.init();
   const full=won&&mode!=='free'&&lvl===2?`<div class="full">Komplet! Wszystkie 3 hasła ${mode==='arch'?'tego dnia':'dnia'} odgadnięte.</div>`:'';
   if(mode!=='free'&&RX()){
     const okN=day.res.filter(r=>r==='won').length;
@@ -1273,7 +1281,7 @@ function showResult(won,p){
     const gift=!(won&&lvl<2)&&lvl<3&&isWknd(curKey())&&!day.res[3];
     btns=(won&&lvl<2)?`<button class="main" id="aNext">Dalej: Poziom ${lvl+2}</button>`
       :gift?`<button class="main" id="aP4">Tak, poproszę!</button><button id="aNo">Nie, dziękuję</button>`
-      :(mode==='day'&&XM.starAvail())?`<button class="main" id="aStar">⭐ Gwiazdka: zagraj!</button><button id="aSum">Podsumowanie dnia</button>`
+      :((mode==='day'||mode==='arch')&&XM.starAvail())?`<button class="main" id="aStar">${ic('star',18)} Gwiazdka: zagraj!</button><button id="aSum">Podsumowanie dnia</button>`
       :`<button class="main" id="aSum">Podsumowanie dnia</button>`;
     if(gift)btns=`<div class="gift" style="width:100%">${ic('gift',44)}<div><b>Weekendowy prezent!</b><small>Masz ochotę na niespodziankę? Dodatkowe hasło za 12+ pkt, 10 minut na bonus i szansa na ekstra punkty.</small></div></div>`+btns;
     const endDay=done3(day)&&!(won&&lvl<2);
@@ -1328,6 +1336,8 @@ function showStats(){
     return `<div class="bl"><div class="bh"><span>${l.n} · <span class="w">${r?w:'w trakcie'}</span></span><span>${RX()?(r==='won'?(day.kr[i]?'7/6 koło':g.length+'/6'):''):(r==='won'?(day.kr[i]?'<span style="color:#e5484d">'+ic('ring',18)+'</span>':medal(medalKind(g.length),18)):'')+day.pts[i]+' pkt'}</span></div><span class="mini">${g.map(x=>`<span class="mr">${[...x.w].map((ch,j)=>`<i style="background:${COL[x.s[j]]}">${ch}</i>`).join('')}</span>`).join('')}</span></div>`}).join('')
     :'<p class="sub">Plansze z tego dnia nie zostały zapisane: ten dzień rozegrano w starszej wersji gry, która zapamiętywała tylko wynik. Punkty są policzone.</p>';
   const bonusRow=!RX()&&day.pts[4]?`<div><span class="lvn" style="color:#3b82f6">+</span><span class="w" style="letter-spacing:0;text-transform:none">Bonus dnia<small>ukończony dzień${day.pts[4]>DAYB?' i czysty dzień bez koła':''}</small></span><span class="pt">+${day.pts[4]} pkt</span></div>`:'';
+  const xs=XM.get().s,starRow=(curKey()===XM.SD&&xs&&xs.r)?`<div class="${xs.r==='lost'?'lostr':''}"><span class="lvn" style="color:#f5c542">${ic('star',14)}</span><span class="w">${XM.starWord()}<small>Gwiazdka · ${xs.r==='won'?'odgadnięte w '+(xs.n||'?')+'. próbie · złota gwiazda':'nieodgadnięte'}</small></span><span class="pt">${xs.r==='won'?'<span style="color:#f5c542">'+ic('star',16)+'</span>':''}</span></div>`:'';
+  const starBoard=(curKey()===XM.SD&&xs&&xs.g&&xs.g.length)?`<div class="bl"><div class="bh"><span>Gwiazdka · <span class="w">${xs.r?XM.starWord():'w trakcie'}</span></span><span>${xs.r==='won'?(xs.n||xs.g.length)+'/6':''}</span></div><span class="mini">${xs.g.map(x=>`<span class="mr">${[...x.w].map((ch,j)=>`<i style="background:${COL[x.s[j]]}">${ch}</i>`).join('')}</span>`).join('')}</span></div>`:'';
   const pend=archPending();
   const allDone=done3(day)&&!p4going(day);
   const duelBtn=mode==='day'&&allDone&&!duel; // v21.0: Pojedynki i Wyzwania bardziej widoczne
@@ -1340,12 +1350,12 @@ function showStats(){
   open(`${logo()}<div class="step">${mode==='arch'?'Archiwum · ':''}Strona 4 z 4 · Podsumowanie</div><h2>${mode==='arch'?'Dzień '+shortDate(archKey):'Twój dzień'}</h2>${rkInv}
   ${RX()?'':`<div class="bigpts ptsblock"><b>${day.pts.reduce((a,b)=>a+b,0)} pkt</b><small>${mode==='arch'?'ten dzień razem':'dziś razem'}${mode==='day'&&streakN()?' · 🔥 seria: '+dniPL(streakN()):''}${!RX()&&day.pts[4]?' · bonus dnia +'+day.pts[4]:''}</small></div>`}
   ${mode==='day'&&!RX()&&store.get('sd2_nick','')&&!store.get('sd2_moved',0)&&day.res.some(Boolean)?'<div id="rkTile" class="rkt2"><span class="sub">Sprawdzam miejsca w rankingu…</span></div>':''}
-  <div class="daysum">${dayRows}${bonusRow}</div>
+  <div class="daysum">${dayRows}${starRow}${bonusRow}</div>
   ${RX()?'<div class="relaxnote">🌿 Grasz na luzie: bez zegara, punktów i rankingu. Wyłączysz to w menu ☰.</div>':''}
   ${day.res.some(Boolean)?`${duelBtn?'<div class="shrow">':''}<button class="shbig" id="aShrS">${ic('send',18)} Udostępnij wynik</button><div class="shsheet" id="shSheet" hidden><button id="shX" class="shx"><span style="font-weight:800">𝕏</span> Na X</button><button id="shC">${ic('copy',16)} Kopiuj wynik</button><button id="shO">${ic('send',16)} Inne aplikacje</button><button id="shR" hidden>${ic('trophy',16)} Pochwal się miejscem</button></div>`.replace('</button><div class="shsheet"',duelBtn?'</button><button class="duelbig" id="aDuel">'+ic('rapier',18)+' Pojedynek</button></div><div class="shsheet"':'</button><div class="shsheet"'):''}
   ${nextB}${extraB}
   <div class="sumlinks">${!allDone?'<button id="aBack">Wróć do gry</button>':''}${anyB?'<button id="aBoards">Plansze</button>':''}<button id="aArch">Archiwum${pend?' ('+pend+')':''}</button><button id="aStat">Statystyki</button><button id="aTrain">Trening</button><button id="aMenu">Menu</button></div>
-  <div class="boards" id="boards" hidden>${boards}</div>
+  <div class="boards" id="boards" hidden>${boards}${starBoard}</div>
   ${pend?`<p class="sub">Zaległe dni w archiwum: <b>${pend}</b>. Możesz je nadrobić, punkty liczą się do dnia, którego dotyczą.</p>`:''}
   <div id="statBox" hidden>  <h2 class="ptsblock">Twoje punkty</h2>
   <div class="stats ptsblock"><div><b>${sumRange(h,t,t)}</b><span>dziś</span></div><div><b>${sumRange(h,wFrom,wFrom+6*DAY)}</b><span>ten tydzień</span></div><div><b>${sumRange(h,mFrom,t)}</b><span>${month}</span></div><div><b>${all}</b><span>łącznie</span></div></div>
@@ -2059,7 +2069,7 @@ function duelGo(){chCount()?showChallenges():showDuel()}
 function nextBox(pend){const nk=store.get('sd2_nick',''),items=[];
   items.push(`<button class="nx c-inv big" data-nx="inv">${ic('send',24)}<span>Zaproś znajomego<small>Za polecenie dostajesz jokera na poziomie 2 lub 3</small></span></button>`);
   if(isWknd(curKey())&&!day.res[3])items.push(`<button class="nx p4" data-nx="p4">${ic('gift',20)}<span>Weekendowa niespodzianka<small>Dodatkowe hasło za 12+ pkt i 10 minut na bonus</small></span></button>`);
-  if(XM.starAvail())items.push(`<button class="nx p4" data-nx="star">⭐<span>Gwiazdka: świąteczne hasło<small>Tylko dziś. Odgadnij i zdobądź złotą gwiazdę na choinkę</small></span></button>`);
+  if(XM.starAvail())items.push(`<button class="nx p4" data-nx="star"><span style="color:#f5c542">${ic('star',22)}</span><span>Gwiazdka: świąteczne hasło<small>Tylko dziś. Odgadnij i zdobądź złotą gwiazdę na choinkę</small></span></button>`);
   if(pend)items.push(`<button class="nx c-arch" data-nx="arch">${ic('cal',20)}<span>Zagraj w archiwum<small>Masz ${pend} ${pend===1?'zaległy dzień':'zaległe dni'}, zaczniesz od najstarszego</small></span></button>`);
   items.push(`<button class="nx c-duel" data-nx="duel">${ic('fencer',20)}<span>Rzuć wyzwanie znajomemu<small>Wymyśl hasło i wyślij je linkiem</small></span></button>`);
   if(!RX())items.push(nk?`<button class="nx c-rank" data-nx="rank">${ic('trophy',20)}<span>Zobacz ranking dnia<small>Sprawdź swoje miejsce i wyzwij innych graczy</small></span></button>`
@@ -2519,14 +2529,14 @@ function showWelcome(){open(`${logo()}<h2>Witaj w Literiadzie!</h2>
   <div class="actions"><button class="main" id="aClose">Zagraj</button><button id="wFull">Pełna instrukcja</button></div>`);$('wFull').onclick=showHelp}
 // v21.0: krótka karta (3 punkty) + „Więcej” z pełną listą
 function showNews(){open(`<div class="step">Co nowego</div><h2>Literiada ${VER}</h2><ul class="news">
-  <li><b>🎄 Świąteczna choinka.</b> Od Wigilii do Sylwestra każde odgadnięte hasło wiesza na Twojej choince nową bombkę. Choinkę otworzysz ikoną w nagłówku.</li>
-  <li><b>📅 Sezon 2026.</b> W rankingu obok „Łącznie” jest zakładka Sezon 2026. Zamyka się 31.12 o 23:59, a każda bombka doda wtedy 15 pkt. Potem rusza Sezon 2027.</li>
-  <li><b>⚔️ Pojedynki pod ręką.</b> Nowa ikona w nagłówku z czerwoną kropką, gdy czeka na Ciebie wyzwanie, i przycisk „Pojedynek” w podsumowaniu dnia.</li></ul>
+  <li><b>${ic('tree',14)} Świąteczna choinka.</b> Od Wigilii do Sylwestra każde odgadnięte hasło wiesza na Twojej choince nową bombkę. Choinkę otworzysz ikoną w nagłówku.</li>
+  <li><b>${ic('calx',14)} Sezon 2026.</b> W rankingu obok „Łącznie” jest zakładka Sezon 2026. Zamyka się 31.12 o 23:59, a każda bombka doda wtedy 15 pkt. Potem rusza Sezon 2027.</li>
+  <li><b>${ic('swords',14)} Pojedynki pod ręką.</b> Nowa ikona w nagłówku z czerwoną kropką, gdy czeka na Ciebie wyzwanie, i przycisk „Pojedynek” w podsumowaniu dnia.</li></ul>
   <button class="linkbtn" id="nMore" aria-expanded="false" style="padding:4px 0">Więcej ▾</button>
   <ul class="news" id="nList" hidden>
-  <li><b>🎁 Prezent dnia.</b> Przy każdym odgadniętym haśle w Święta prezent się rozpakowuje i wiesza bombkę. Bombka w każdy dzień 24–31.12 daje odznakę „Pełna choinka”.</li>
-  <li><b>⭐ Gwiazdka 25.12.</b> W Boże Narodzenie po poziomie 3 czeka dodatkowe świąteczne hasło. Nagrodą jest złota gwiazda na czubek choinki.</li>
-  <li><b>🎆 Sylwester.</b> 31.12 od 23:00 odliczanie do północy, potem fajerwerki i mistrz Sezonu 2026.</li>
+  <li><b>${ic('gift',14)} Prezent dnia.</b> Przy każdym odgadniętym haśle w Święta prezent się rozpakowuje i wiesza bombkę. Bombka w każdy dzień 24–31.12 daje odznakę „Pełna choinka”.</li>
+  <li><b>${ic('star',14)} Gwiazdka 25.12.</b> W Boże Narodzenie po poziomie 3 czeka dodatkowe świąteczne hasło. Nagrodą jest złota gwiazda na czubek choinki.</li>
+  <li><b>${ic('spark',14)} Sylwester.</b> 31.12 od 23:00 odliczanie do północy, potem fajerwerki i mistrz Sezonu 2026.</li>
   <li><b>Ranking świąteczny.</b> Karta „Moja choinka” pokazuje TOP 10. Przy tej samej liczbie bombek wyżej jest ten, kto szybciej zdobył ostatnią.</li>
   <li><b>Kolory bombek.</b> Każdy dzień ma swój kolor: biała, żółta, pomarańczowa, czerwona, niebieska, fioletowa i różowa. Na choince mieści się 56 bombek.</li>
   <li><b>Pochwal się choinką.</b> Obrazek choinki wyślesz przez dowolną aplikację albo jako wpis na X.</li>
@@ -2544,16 +2554,16 @@ const NY={t0:Date.parse('2027-01-01T00:00:00+01:00'),from:Date.parse('2026-12-31
   init(){if(NY.q('cd')){NY.t0=Date.now()+15000;NY.from=Date.now()-1000}
     const now=Date.now();if(now>=NY.from&&now<NY.t0){NY.iv=setInterval(NY.tick,500);NY.tick()}},
   tick(){const left=NY.t0-Date.now();let b=$('nyBar');
-    if(left<=0){clearInterval(NY.iv);NY.iv=0;if(b){const p=b.previousSibling;if(p&&p.nodeType===3)p.remove();b.remove()}if(NY.busy()){NY.pend=1;NY.boom();toast('🎆 Szczęśliwego 2027!',3500);return}NY.go();return}
+    if(left<=0){clearInterval(NY.iv);NY.iv=0;if(b){const p=b.previousSibling;if(p&&p.nodeType===3)p.remove();b.remove()}if(NY.busy()){NY.pend=1;NY.bg=1;NY.boom();toast('Szczęśliwego 2027!',3500);return}NY.go();return}
     const x=Math.ceil(left/1000),h=Math.floor(x/3600),m=Math.floor(x%3600/60),sc=x%60;NY.cd='Do Nowego Roku '+(h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(sc).padStart(2,'0');
     const L=$('lvSub');if(!L)return;if(!b){b=document.createElement('span');b.id='nyBar'}if(b.parentNode!==L){L.appendChild(document.createTextNode(' · '));L.appendChild(b)}b.textContent=NY.cd},
   // v21.0: w trakcie poziomu o północy tylko fajerwerki w tle i napis, karta po zakończeniu poziomu
   busy(){try{return $('ov').hidden&&!done&&(guesses.length>0||cur.length>0||(mode!=='free'&&!!day&&!!day.t[lvl]&&!day.res[lvl]))}catch(e){return false}},
-  go(){NY.pend=0;NY.boom();setTimeout(()=>{store.set('sd2_ny',1);NY.card()},1200)},
+  go(){NY.pend=0;NY.bg=0;const f=$('nyFx');if(f)f.remove();store.set('sd2_ny',1);NY.card()},
   due(){if(NY.q('1'))return true;const k=todayKey();return Date.now()>=NY.t0&&k<='2027-01-06'&&!store.get('sd2_ny',0)},
   // fajerwerki ok. 60 s: salwy co ~0,7 s, w finale gęściej, ostatnie 3 s wygaszanie; nie blokują klikania
   boom(){if(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;if($('nyFx'))return;
-    const c=document.createElement('canvas');c.id='nyFx';const dpr=Math.min(2,devicePixelRatio||1);c.width=innerWidth*dpr;c.height=innerHeight*dpr;c.style.width='100%';c.style.height='100%';document.body.appendChild(c);
+    const c=document.createElement('canvas');c.id='nyFx';const ov=$('ov'),inOv=ov&&!ov.hidden;const dpr=Math.min(2,devicePixelRatio||1);c.width=innerWidth*dpr;c.height=innerHeight*dpr;c.style.width='100%';c.style.height='100%';(inOv?ov.insertBefore(c,ov.firstChild):document.body.appendChild(c));
     const g=c.getContext('2d'),P=[],C=['#f5c542','#ff8a00','#d62828','#2f7de1','#12a150','#ff6fb5','#ffffff','#8e44c9','#7fe7ff'],DUR=NY.DUR||60000,t0=performance.now();let nx=0;try{SFX.carol()}catch(e){}
     function burst(){const x=c.width*(.1+Math.random()*.8),y=c.height*(.1+Math.random()*.4),col=C[Math.floor(Math.random()*C.length)],col2=Math.random()<.4?C[Math.floor(Math.random()*C.length)]:col,n=60+Math.floor(Math.random()*50),sp=(2.2+Math.random()*2.5)*dpr;
       for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.1,v=sp*(.6+Math.random()*.6);P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:70+Math.random()*50,m:120,col:i%2?col:col2,r:(1.5+Math.random()*2)*dpr})}}
@@ -2566,13 +2576,13 @@ const NY={t0:Date.parse('2027-01-01T00:00:00+01:00'),from:Date.parse('2026-12-31
       if(el<DUR)requestAnimationFrame(fr);else c.remove()}
     requestAnimationFrame(fr)},
   card(){const v=SZ.mine('s6');
-    open(`<div class="step">Nowy Rok</div><h2>🎆 Szczęśliwego 2027!</h2><p>Sezon 2026 zamknięty. Twój wynik: <b>${v} pkt</b> (z bombkami).</p><div id="nyChamp"><p class="sub">Szukam mistrza Sezonu 2026…</p></div><p class="sub">Od dziś liczy się Sezon 2027. Zakładka „Łącznie” się nie zmienia.</p>
+    open(`<div class="step">Nowy Rok</div><h2><span style="color:#f5c542">${ic('spark',22)}</span> Szczęśliwego 2027!</h2><p>Sezon 2026 zamknięty. Twój wynik: <b>${v} pkt</b> (z bombkami).</p><div id="nyChamp"><p class="sub">Szukam mistrza Sezonu 2026…</p></div><p class="sub">Od dziś liczy się Sezon 2027. Zakładka „Łącznie” się nie zmienia.</p>
     <div class="actions"><button class="main" id="aClose">Gramy w 2027!</button><button id="nyRk">Zobacz Sezon 2026</button></div>`);
     $('nyRk').onclick=()=>showRanking('s6');NY.boom();
     fb().then(async({F,db})=>{const c=await SZ.load(F,db);let best=null;for(const id in c.m){const z=c.m[id],p=(+z.a||0)+15*(+c.bb[id]||0);if(!best||p>best.p)best={n:z.n,p}}
-      const el=$('nyChamp');if(el)el.innerHTML=best?`<p>🏆 Mistrz Sezonu 2026: <b>${esc(best.n||'Gracz')}</b> (${best.p} pkt). Gratulacje!</p>`:'<p class="sub">Mistrza sprawdzisz w zakładce Sezon 2026.</p>'}).catch(()=>{const el=$('nyChamp');if(el)el.innerHTML='<p class="sub">Mistrza sprawdzisz w zakładce Sezon 2026.</p>'})}};
+      const el=$('nyChamp');if(el)el.innerHTML=best?`<p>${ic('trophy',16)} Mistrz Sezonu 2026: <b>${esc(best.n||'Gracz')}</b> (${best.p} pkt). Gratulacje!</p>`:'<p class="sub">Mistrza sprawdzisz w zakładce Sezon 2026.</p>'}).catch(()=>{const el=$('nyChamp');if(el)el.innerHTML='<p class="sub">Mistrza sprawdzisz w zakładce Sezon 2026.</p>'})}};
 function showS26(){const k=todayKey(),last=k==='2026-12-31',v=SZ.vals(),nb=Object.keys((store.get('sd2_xmas',{})||{}).b||{}).length;
-  open(`<div class="step">Sezon 2026</div><h2>📅 ${last?'Dziś o 23:59 zamykamy Sezon 2026':'Sezon 2026 kończy się 31.12 o 23:59'}</h2>
+  open(`<div class="step">Sezon 2026</div><h2>${ic('calx',20)} ${last?'Dziś o 23:59 zamykamy Sezon 2026':'Sezon 2026 kończy się 31.12 o 23:59'}</h2>
   <p>Twój Sezon 2026: <b>${v.a} pkt</b>. Bombki na choince: <b>${nb}</b>${nb?' → przy zamknięciu dostaniesz <b>+'+nb*15+' pkt</b>':''}.</p>
   <p>Każda bombka to 15 pkt doliczonych do tabeli Sezonu 2026. ${last?'Masz jeszcze dziś czas na kolejne bombki: hasła dnia i archiwum.':'Do Sylwestra każde odgadnięte hasło dnia i z archiwum dokłada bombkę.'} Wynik Sezonu 2026 zostanie potem zamrożony, a od 1 stycznia rusza Sezon 2027. Zakładka „Łącznie” się nie zmienia.</p>
   <div class="actions"><button class="main" id="aClose">Gramy!</button><button id="s26Rk">Zobacz Sezon 2026</button></div>`);$('s26Rk').onclick=()=>showRanking('s6')}
