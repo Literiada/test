@@ -1005,6 +1005,12 @@ const SFX=(()=>{let ctx=null,on=store.get('lt_sound',true);
   function ding(t0){tone(1318.5,t0,0.9,'sine',0.25);tone(2637,t0,0.5,'sine',0.08);tone(1975.5,t0,0.6,'triangle',0.06)}
   function slam(t0){noiseF(t0,0.04,'highpass',2500,0.8,0.56,2);noiseF(t0,0.35,'lowpass',400,0.9,1.26,4);tone(85,t0,0.4,'sine',0.56,45);noiseF(t0+0.16,0.03,'bandpass',3500,6,0.98,2);tone(2400,t0+0.16,0.03,'square',0.06);noiseF(t0+0.21,0.025,'bandpass',2800,6,0.77,2)}
   function alarm(t0){for(let b=0;b<3;b++)for(let i=0;i<10;i++){const t=t0+b*0.55+i*0.045;tone(2300,t,0.026,'square',0.05);tone(3450,t,0.02,'square',0.03)}}
+  let cbus=null;const NT={C:523.25,D:587.33,E:659.26,F:698.46,G:783.99,A:880,B:987.77,c:1046.5,d:1174.66,e:1318.51,f:1396.91,b:493.88};
+  const SONGS={jingle:[.24,'E:1 E:1 E:2 E:1 E:1 E:2 E:1 G:1 C:1.5 D:.5 E:4 F:1 F:1 F:1.5 F:.5 F:1 E:1 E:1 E:.5 E:.5 G:1 G:1 F:1 D:1 C:4'],
+    wish:[.34,'G:1 c:1 c:.5 d:.5 c:.5 B:.5 A:1 A:1 A:1 d:1 d:.5 e:.5 d:.5 c:.5 B:1 G:1 G:1 e:1 e:.5 f:.5 e:.5 d:.5 c:1 A:1 G:.5 G:.5 A:1 d:1 B:1 c:3'],
+    cicha:[.21,'G:3 A:1 G:2 E:6 G:3 A:1 G:2 E:6 d:4 d:2 B:6 c:4 c:2 G:6 c:2 G:2 E:2 G:3 F:1 D:2 C:8'],
+    deck:[.27,'G:1.5 F:.5 E:1 D:1 C:1 D:1 E:1 C:1 D:.5 E:.5 F:.5 D:.5 E:1.5 D:.5 C:1 b:1 C:2 G:1.5 F:.5 E:1 D:1 C:1 D:1 E:1 C:1 D:.5 E:.5 F:.5 D:.5 E:1.5 D:.5 C:1 b:1 C:3'],
+    joy:[.42,'c:1 B:.75 A:.25 G:1.5 F:.5 E:1 D:1 C:1.5 G:.5 A:1.5 A:.5 B:1.5 B:.5 c:3']};
   return{
     cue(k){if(k==='start'){deepGong(0);[0.9,1.15,1.4,1.65,1.9,2.15].forEach((t,i)=>tk(t,i%2,0.2))}
       else if(k==='min'){ding(0)}
@@ -1012,10 +1018,16 @@ const SFX=(()=>{let ctx=null,on=store.get('lt_sound',true);
       else if(k==='tick')tk(0,0,0.12);else if(k==='tock')tk(0,1,0.12);
       else if(k==='end'){slam(0)}},
     bell(t0){t0=t0||0;[0,0.18].forEach(d=>{tone(1568,t0+d,0.7,'sine',0.2);tone(3136,t0+d,0.35,'sine',0.06);tone(2349.3,t0+d,0.45,'triangle',0.05)})},
-    carol(){[[392,0,.6],[440,.6,.22],[392,.82,.4],[329.63,1.22,1.2]].forEach(n=>{tone(n[0],n[1],n[2],'triangle',0.22);tone(n[0]*2,n[1],n[2]*.7,'sine',0.05)})},
+    // v21.0.3: świąteczne melodie (domena publiczna) – pozytywka, z możliwością zatrzymania
+    carol(k){const c=ac();if(!c||!on)return;this.hush();const m=SONGS[k]||SONGS.cicha,b=c.createGain();b.gain.value=1;b.connect(c.destination);cbus=b;let t=c.currentTime+.08;
+      m[1].split(' ').forEach(x=>{const i=x.indexOf(':'),n=NT[x.slice(0,i)],d=+x.slice(i+1)*m[0];
+        [[1,.2,'triangle',1.5],[2,.07,'sine',1.1],[3,.025,'sine',.7]].forEach(h=>{const o=c.createOscillator(),g=c.createGain(),L=Math.max(.35,d*h[3]);o.type=h[2];o.frequency.value=n*h[0];
+          g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(h[1],t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+L);o.connect(g);g.connect(b);o.start(t);o.stop(t+L+.05)});t+=d})},
+    hush(){if(!cbus||!ctx)return;const b=cbus;cbus=null;try{b.gain.setTargetAtTime(0,ctx.currentTime,.06);setTimeout(()=>{try{b.disconnect()}catch(e){}},500)}catch(e){}},
+    get playing(){return !!cbus},
     unlock(){ac()},
     get on(){return on},
-    toggle(){on=!on;store.set('lt_sound',on);if(on)tone(880,0,0.12,'sine',0.15);return on},
+    toggle(){on=!on;if(!on)this.hush();store.set('lt_sound',on);if(on)tone(880,0,0.12,'sine',0.15);return on},
     key(){tone(1400,0,0.03,'square',0.025)},
     tile(st,t0){if(st==='hit'){tone(1046.5,t0,0.22,'triangle',0.28);tone(1568,t0+0.03,0.18,'sine',0.12)}
       else if(st==='near'){tone(659.3,t0,0.2,'triangle',0.24)}
@@ -1044,7 +1056,7 @@ function updStart(){const o=$('startov');if(!o)return;
   const T=lvl===3?10:5,rx=RX();
   o.innerHTML=`<div class="sc"><div class="st1">${mode==='arch'?'Archiwum '+shortDate(archKey)+' · ':''}${lvl===3?'Weekendowa niespodzianka':'Poziom '+(lvl+1)+' z 3'}</div><h2>Gotowy(a)?</h2><p>${rx?'Grasz na luzie: bez zegara i punktów.':'Masz '+T+' min na bonus za czas (do +'+TMAX[lvl]+' pkt). Zegar rusza po naciśnięciu Start.'}</p><button class="sbtn" id="bStart">Start</button></div>`;
   const was=o.hidden;o.hidden=false;document.body.classList.add('startp');const b=$('bStart');b.onclick=startLevel;if(was){try{b.focus({preventScroll:true})}catch(e){}}}
-function press(k){if(!lockOk())return;
+function press(k){if(!lockOk())return;SFX.hush();
   SFX.unlock();
   if(done||busy)return;
   if(startPending()){if(k==='ENTER')startLevel();else{toast('Najpierw naciśnij Start');const o=$('startov');if(o){o.classList.remove('tnudge');void o.offsetWidth;o.classList.add('tnudge')}}return}
@@ -1183,7 +1195,7 @@ function updBadge(){const n=archPending(),b=$('arBadge');if(!b)return;b.hidden=!
     w.hidden=!L.length;w.innerHTML=L.length?'<div class="shdr">Czeka na Ciebie</div>'+L.map(x=>`<button class="sitem" data-wt="${x[1]}">${ic(x[2],20)}${x[3]}<span class="badge">${x[0]}</span></button>`).join(''):'';
     w.querySelectorAll('[data-wt]').forEach(b=>b.onclick=()=>{const t=$(b.dataset.wt);if(t)t.click()})}
   const d=$('mDot');if(d)d.hidden=!(n||c||hc||rc)||document.body.classList.contains('side-on')}
-function close(){$('ov').hidden=true;try{const f=$('nyFx');if(f&&(f.parentNode===$('ov')||!NY.bg))f.remove()}catch(e){}updBadge();setTimeout(menuHint,400);if(typeof NY!=='undefined'&&NY.pend)setTimeout(()=>{if(NY.pend&&!NY.busy())NY.go()},300)}
+function close(){$('ov').hidden=true;SFX.hush();try{const f=$('nyFx');if(f&&(f.parentNode===$('ov')||!NY.bg))f.remove()}catch(e){}updBadge();setTimeout(menuHint,400);if(typeof NY!=='undefined'&&NY.pend)setTimeout(()=>{if(NY.pend&&!NY.busy())NY.go()},300)}
 function open(html){try{const f=$('nyFx');if(f&&f.parentNode===$('ov')&&!/Szczęśliwego 2027/.test(html))f.remove()}catch(e){}document.querySelectorAll('.hint').forEach(h=>h.remove());$('card').innerHTML=html;$('ov').hidden=false;const c=$('aClose');if(c)c.onclick=close}
 
 
@@ -1214,7 +1226,7 @@ const XM={pre:'2026-12-20',from:'2026-12-24',to:'2026-12-31',end:Date.parse('202
   sg(g){const o=XM.get();if(!o.s)o.s={g:[]};o.s.g=g.slice(0,6);store.set('sd2_xmas',o)},
   starEnd(won){const o=XM.get();if(!o.s)o.s={g:[]};o.s.r=won?'won':'lost';o.s.n=guesses.length;
     if(won){o.b[XM.SK]=7;if(!o.d||typeof o.d!=='object')o.d={};}store.set('sd2_xmas',o);if(won)XM.push()},
-  starRes(won){const w=`<span class="answer">${answer}</span>`;try{if(won)SFX.carol();else SFX.lose(0)}catch(e){}
+  starRes(won){const w=`<span class="answer">${answer}</span>`;try{if(won)SFX.carol('joy');else SFX.lose(0)}catch(e){}
     open(`<div class="step">Gwiazdka · 25 grudnia</div><h2>${won?'<span style="color:#f5c542">'+ic('star',22)+'</span> Złota gwiazda zdobyta!':'Tym razem gwiazdka uciekła'}</h2>
     ${won?`<div class="xtree">${XM.svg(150)}<div class="xcnt">Gwiazda świeci na czubku Twojej choinki</div></div><p>${w}, odgadnięte w ${guesses.length}. próbie.</p><p class="sub">Złota gwiazda liczy się w rankingu świątecznym tak jak bombka.</p>`
       :`<p>Hasło: ${w}</p><p class="sub">Gwiazdka była tylko dziś. Bombki zbierasz dalej do 31.12.</p>`}
@@ -1232,7 +1244,7 @@ const XM={pre:'2026-12-20',from:'2026-12-24',to:'2026-12-31',end:Date.parse('202
   sum(){return XM.can()?`<div class="xsum"><button type="button" class="xopen" data-xs="o" aria-label="Otwórz moją choinkę">${XM.svg(120)}Moja choinka: ${XM.cnt()}</button>${XM.btns()}</div>`:''},
   bind(){document.querySelectorAll('#card [data-xs]').forEach(b=>b.onclick=b.dataset.xs==='x'?XM.shareX:b.dataset.xs==='s'?XM.share:XM.card)},
   cnt(){const n=XM.list().filter(x=>x.k!==XM.SK).length;return n+' '+(n===1?'bombka':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'bombki':'bombek')+(XM.star()?' i złota gwiazda':'')},
-  card(){const pre=!XM.on();try{SFX.carol()}catch(e){}open(`<h2>Moja choinka</h2><div class="xtree xbig">${XM.svg(300)}</div><p class="xcnt">${pre?'Bombki od Wigilii!':XM.cnt()}</p>${pre?'':(XM.full()?'<p style="text-align:center"><span class="xbadge">'+ic('medal',16)+' Pełna choinka</span></p>':`<p class="sub" style="text-align:center">Dni z bombką: ${XM.dcnt()} z 8. Bombka w każdy dzień 24–31.12 = odznaka „Pełna choinka”.</p>`)}<p class="sub">${pre?'Od 24 do 31 grudnia każde odgadnięte hasło to nowa bombka na Twojej choince. Każdy dzień ma inny kolor.':'Każde odgadnięte hasło w Święta to nowa bombka. Każdy dzień ma inny kolor.'}</p>${XM.btns()}<div id="xRank"></div><div class="actions"><button class="main" id="aClose">Zamknij</button></div>`);if(!pre){XM.rank();XM.bind()}},
+  card(){const pre=!XM.on();clearTimeout(XM.ct);try{SFX.carol('cicha')}catch(e){}open(`<h2>Moja choinka</h2><div class="xtree xbig">${XM.svg(300)}</div><p class="xcnt">${pre?'Bombki od Wigilii!':XM.cnt()}</p>${pre?'':(XM.full()?'<p style="text-align:center"><span class="xbadge">'+ic('medal',16)+' Pełna choinka</span></p>':`<p class="sub" style="text-align:center">Dni z bombką: ${XM.dcnt()} z 8. Bombka w każdy dzień 24–31.12 = odznaka „Pełna choinka”.</p>`)}<p class="sub">${pre?'Od 24 do 31 grudnia każde odgadnięte hasło to nowa bombka na Twojej choince. Każdy dzień ma inny kolor.':'Każde odgadnięte hasło w Święta to nowa bombka. Każdy dzień ma inny kolor.'}</p>${XM.btns()}<div id="xRank"></div><div class="actions"><button class="main" id="aClose">Zamknij</button></div>`);if(!pre){XM.rank();XM.bind()}},
   push(){const nick=store.get('sd2_nick','');if(!nick||store.get('sd2_moved',0)||!XM.on())return;const b=Math.min(32,XM.list().length);if(!b)return;
     fb().then(async({F,db})=>{const r=F.doc(db,'swieta',FBUID);let old=0;try{const g=await F.getDoc(r);if(g.exists())old=+g.data().b||0}catch(e){}
       if(b<=old)return;await F.setDoc(r,{n:String(nick).slice(0,20),b:Math.min(b,old+4),t:F.serverTimestamp()})}).catch(()=>{})},
@@ -1285,7 +1297,7 @@ function showResult(won,p){
     :won&&RX()&&mode!=='free'?`<div class="cel"><span style="font-size:64px;line-height:1">🌿</span><div class="msg">${pick(CHEER[mk])}<small>Odgadnięte w ${guesses.length}. próbie</small></div></div>`
     :won?`<div class="cel">${medal(mk)}<div class="msg">${pick(CHEER[mk])}<small>${medalName[mk][0].toUpperCase()+medalName[mk].slice(1)} za ${guesses.length}. próbę</small>${bolt}${mode==='day'?'<span>'+klBadges(lvl)+'</span>':''}</div></div>`
     :`<div class="cel"><span style="color:var(--near)">${ic('sun',64)}</span><div class="msg">${pick(CHEER.lost)}<small>${mode==='arch'?'W archiwum czekają kolejne dni.':'Każdy dzień to nowe hasła.'}</small></div></div>`;
-  const xm=won&&mode!=='free'&&(XM.on()||XM.newK)?(XM.newK?`<div class="xgift">${ic('gift',72)}</div>`:'')+`<div class="xtree${XM.newK?' xin':''}">${XM.svg(170,XM.newK)}<div class="xcnt">${XM.newK?'Prezent: nowa bombka! ':''}${XM.cnt()} na choince</div>${XM.fullNew?'<span class="xbadge">'+ic('medal',16)+' Pełna choinka! Bombka w każdy dzień Świąt</span>':''}</div>${XM.btns()}`:'';XM.fullNew=0;if(XM.newK)setTimeout(()=>{try{SFX.bell(0)}catch(e){}},1100);XM.newK=null;if(xm)XM.init();
+  const xm=won&&mode!=='free'&&(XM.on()||XM.newK)?(XM.newK?`<div class="xgift">${ic('gift',72)}</div>`:'')+`<div class="xtree${XM.newK?' xin':''}">${XM.svg(170,XM.newK)}<div class="xcnt">${XM.newK?'Prezent: nowa bombka! ':''}${XM.cnt()} na choince</div>${XM.fullNew?'<span class="xbadge">'+ic('medal',16)+' Pełna choinka! Bombka w każdy dzień Świąt</span>':''}</div>${XM.btns()}`:'';XM.fullNew=0;if(XM.newK)setTimeout(()=>{try{SFX.bell(0)}catch(e){}},1100);if(xm){clearTimeout(XM.ct);const sg=['jingle','wish','cicha','deck'][lvl]||'jingle';XM.ct=setTimeout(()=>{if(!$('ov').hidden)try{SFX.carol(sg)}catch(e){}},1900)}XM.newK=null;if(xm)XM.init();
   const full=won&&mode!=='free'&&lvl===2?`<div class="full">Komplet! Wszystkie 3 hasła ${mode==='arch'?'tego dnia':'dnia'} odgadnięte.</div>`:'';
   if(mode!=='free'&&RX()){
     const okN=day.res.filter(r=>r==='won').length;
@@ -2381,7 +2393,7 @@ function helpGive(x){const t=store.get('sd2_day',null),my=t&&t.d===dayNo()?norm(
     catch(e){console.warn('pomoc',e);$('hGo').disabled=false;$('hGo').textContent='Wyślij podpowiedź';toast('Nie udało się wysłać. Prośba mogła zostać anulowana.',3000)}}}
 
 // ---- v19.1: zgłoszenia graczy (kolekcja reports), kosz (trash), kopia bazy, powitanie, zajęty nick
-const VER='21.0.2';
+const VER='21.0.3';
 const NICK_MSG='Ten pseudonim już gra w rankingu. Jeśli to Ty na innym urządzeniu albo w ikonie na pulpicie, przenieś wyniki: menu ☰ → Przenieś wyniki. Jeśli nie, wybierz inny pseudonim.';
 const nickKey=v=>'n-'+String(v).trim().toLowerCase().replace(/ /g,'~');
 async function nickClaim(v){try{const {F,db,uid}=await fb();const ref=F.doc(db,'nicks',nickKey(v));let d=null;
@@ -2566,7 +2578,7 @@ function showNews(){open(`<div class="step">Co nowego</div><h2>Literiada ${VER}<
   <li><b>Ranking świąteczny.</b> Karta „Moja choinka” pokazuje TOP 10. Przy tej samej liczbie bombek wyżej jest ten, kto szybciej zdobył ostatnią.</li>
   <li><b>Kolory bombek.</b> Każdy dzień ma swój kolor: biała, żółta, pomarańczowa, czerwona, niebieska, fioletowa i różowa. Na choince mieści się 56 bombek.</li>
   <li><b>Pochwal się choinką.</b> Obrazek choinki wyślesz przez dowolną aplikację albo jako wpis na X.</li>
-  <li><b>Świąteczne dźwięki.</b> Dzwoneczek przy nowej bombce i kilka nut „Cichej nocy” przy otwarciu choinki. Wyciszenie gry wycisza też je.</li>
+  <li><b>Świąteczne dźwięki.</b> Dzwoneczek przy nowej bombce i świąteczna melodia po każdym odgadniętym haśle. „Cicha noc” gra też przy otwarciu choinki. Wyciszenie gry wycisza też je.</li>
   <li><b>Etykiety w archiwum.</b> Podsumowanie dnia z archiwum pokazuje zdobyte Błyski geniuszu i Snajpera.</li>
   <li><b>Gra na luzie i pojedynki</b> nie dają bombek. Bombkę daje hasło dnia i archiwum, także odgadnięte kołem ratunkowym.</li></ul>
   <div class="actions"><button class="main" id="aClose">Gramy!</button></div>`);
@@ -2590,7 +2602,7 @@ const NY={t0:Date.parse('2027-01-01T00:00:00+01:00'),from:Date.parse('2026-12-31
   // fajerwerki ok. 60 s: salwy co ~0,7 s, w finale gęściej, ostatnie 3 s wygaszanie; nie blokują klikania
   boom(){if(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;if($('nyFx'))return;
     const c=document.createElement('canvas');c.id='nyFx';const ov=$('ov'),inOv=ov&&!ov.hidden;const dpr=Math.min(2,devicePixelRatio||1);c.width=innerWidth*dpr;c.height=innerHeight*dpr;c.style.width='100%';c.style.height='100%';(inOv?ov.insertBefore(c,ov.firstChild):document.body.appendChild(c));
-    const g=c.getContext('2d'),P=[],C=['#f5c542','#ff8a00','#d62828','#2f7de1','#12a150','#ff6fb5','#ffffff','#8e44c9','#7fe7ff'],DUR=NY.DUR||60000,t0=performance.now();let nx=0;try{SFX.carol()}catch(e){}
+    const g=c.getContext('2d'),P=[],C=['#f5c542','#ff8a00','#d62828','#2f7de1','#12a150','#ff6fb5','#ffffff','#8e44c9','#7fe7ff'],DUR=NY.DUR||60000,t0=performance.now();let nx=0;try{SFX.carol('joy')}catch(e){}
     function burst(){const x=c.width*(.1+Math.random()*.8),y=c.height*(.1+Math.random()*.4),col=C[Math.floor(Math.random()*C.length)],col2=Math.random()<.4?C[Math.floor(Math.random()*C.length)]:col,n=60+Math.floor(Math.random()*50),sp=(2.2+Math.random()*2.5)*dpr;
       for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.1,v=sp*(.6+Math.random()*.6);P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:70+Math.random()*50,m:120,col:i%2?col:col2,r:(1.5+Math.random()*2)*dpr})}}
     function fr(now){const el=now-t0;if(!c.isConnected)return;
