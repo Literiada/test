@@ -655,6 +655,7 @@ body.startp .board{opacity:.25}
 .xbtns{display:flex;flex-direction:column;gap:8px;width:100%;margin:10px 0 4px}
 .xbtns button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;background:#14532d;border:2px solid #f2b84b;border-radius:10px;padding:11px 10px;color:#fff;font:800 1.05rem var(--body);cursor:pointer}
 .xbtns button svg{color:#f2b84b;flex:none}.xbtns button.x2{background:transparent;color:var(--ink);font-weight:700;font-size:.95rem;min-height:44px;padding:8px 10px}
+.xhow{display:flex;flex-direction:column;gap:6px;border:1px dashed #f2b84b;border-radius:10px;padding:10px;text-align:center;font-size:.95rem;color:var(--ink)}
 .xsum{border:2px solid #f2b84b;border-radius:12px;padding:12px;margin:10px 0;text-align:center}.xsum .xopen{display:block;width:100%;background:none;border:0;padding:0;color:var(--ink);font:800 1.05rem var(--body);cursor:pointer}.xsum .xopen svg{display:block;margin:0 auto 4px}
 .xbadge{display:inline-block;margin:6px auto 0;padding:4px 10px;border-radius:999px;background:#14532d;border:2px solid #f2b84b;color:#fff;font-weight:800;font-size:14px}
 .xstarw{filter:drop-shadow(0 0 6px #ffd700)}
@@ -1254,7 +1255,21 @@ const XM={pre:'2026-12-20',from:'2026-12-24',to:'2026-12-31',end:Date.parse('202
       if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
     try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
     copy(t)},
-  shareX(){const u='https://x.com/intent/post?text='+encodeURIComponent(XM.txt()+' @Literiada');try{extOpen(u)}catch(e){location.href=u}},
+  // v21.0.2: wpis na X z obrazkiem choinki. Telefon: lista aplikacji z obrazkiem; komputer: obrazek w schowku + Ctrl+V.
+  // X nie przyjmuje obrazka z linku, więc w zapasie jest karta linku z choinką (choinka.html)
+  xUrl(){let u='https://literiada.github.io/choinka.html';try{if(location.origin==='https://literiada.github.io')u=location.origin+location.pathname.replace(/[^/]*$/,'')+'choinka.html'}catch(e){}return u},
+  xTxt(){return XM.txt().replace('https://literiada.github.io/',XM.xUrl())+' @Literiada'},
+  goX(){const u='https://x.com/intent/post?text='+encodeURIComponent(XM.xTxt());try{extOpen(u)}catch(e){location.href=u}},
+  async shareX(ev){const btn=ev&&ev.currentTarget;
+    if(matchMedia&&matchMedia('(pointer:coarse)').matches){
+      try{const f=new File([await XM.png()],'moja-choinka.png',{type:'image/png'});
+        if(navigator.canShare&&navigator.canShare({files:[f]})){toast('Wybierz X z listy, choinka jest już dołączona',3600);await navigator.share({files:[f],text:XM.xTxt()});return}}catch(e){if(e&&e.name==='AbortError')return}
+      XM.goX();return}
+    let ok=false;try{await navigator.clipboard.write([new ClipboardItem({'image/png':XM.png()})]);ok=true}catch(e){}
+    const box=btn&&btn.closest('.xbtns');if(!ok||!box){XM.goX();return}
+    let h=box.querySelector('.xhow');if(!h){h=document.createElement('div');h.className='xhow';btn.after(h)}
+    h.innerHTML='<b>Obrazek choinki skopiowany</b><span>Otwórz wpis, kliknij w jego treść i naciśnij <b>Ctrl+V</b> (Mac: Cmd+V).</span><button type="button">Otwórz wpis na X</button>';
+    h.querySelector('button').onclick=XM.goX},
   snow(){if(document.querySelector('.xsnow'))return;const d=document.createElement('div');d.className='xsnow';let h='';for(let i=0;i<18;i++)h+=`<i style="left:${(i*53)%100}%;animation-duration:${9+(i*7)%9}s;animation-delay:-${(i*3)%12}s;transform:scale(${.5+(i%4)*.2})"></i>`;d.innerHTML=h;document.body.appendChild(d)},
   init(){const b=$('bXmas'),m=$('sXmas');if(!b)return;if(m)m.hidden=!XM.look();if(!XM.look()){b.hidden=true;return}b.hidden=false;if(m){m.innerHTML=ic('tree',20)+'Moja choinka';m.onclick=sideGo(XM.card)}b.innerHTML=XM.svg(22);b.onclick=XM.card;XM.snow()}};
 function showResult(won,p){
@@ -2366,7 +2381,7 @@ function helpGive(x){const t=store.get('sd2_day',null),my=t&&t.d===dayNo()?norm(
     catch(e){console.warn('pomoc',e);$('hGo').disabled=false;$('hGo').textContent='Wyślij podpowiedź';toast('Nie udało się wysłać. Prośba mogła zostać anulowana.',3000)}}}
 
 // ---- v19.1: zgłoszenia graczy (kolekcja reports), kosz (trash), kopia bazy, powitanie, zajęty nick
-const VER='21.0.1';
+const VER='21.0.2';
 const NICK_MSG='Ten pseudonim już gra w rankingu. Jeśli to Ty na innym urządzeniu albo w ikonie na pulpicie, przenieś wyniki: menu ☰ → Przenieś wyniki. Jeśli nie, wybierz inny pseudonim.';
 const nickKey=v=>'n-'+String(v).trim().toLowerCase().replace(/ /g,'~');
 async function nickClaim(v){try{const {F,db,uid}=await fb();const ref=F.doc(db,'nicks',nickKey(v));let d=null;
