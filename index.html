@@ -652,6 +652,10 @@ body.startp .board{opacity:.25}
 .xgift svg{width:72px;height:72px;transform-origin:50% 60%}
 @keyframes xgift{0%{opacity:1;transform:scale(.6)}35%{opacity:1;transform:scale(1.15) rotate(-8deg)}55%{transform:scale(1.15) rotate(8deg)}75%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:scale(1.8) translateY(-20px)}}
 .xin{animation:xin .6s 1s ease-out both}@keyframes xin{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.xbtns{display:flex;flex-direction:column;gap:8px;width:100%;margin:10px 0 4px}
+.xbtns button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;background:#14532d;border:2px solid #f2b84b;border-radius:10px;padding:11px 10px;color:#fff;font:800 1.05rem var(--body);cursor:pointer}
+.xbtns button svg{color:#f2b84b;flex:none}.xbtns button.x2{background:transparent;color:var(--ink);font-weight:700;font-size:.95rem;min-height:44px;padding:8px 10px}
+.xsum{border:2px solid #f2b84b;border-radius:12px;padding:12px;margin:10px 0;text-align:center}.xsum .xopen{display:block;width:100%;background:none;border:0;padding:0;color:var(--ink);font:800 1.05rem var(--body);cursor:pointer}.xsum .xopen svg{display:block;margin:0 auto 4px}
 .xbadge{display:inline-block;margin:6px auto 0;padding:4px 10px;border-radius:999px;background:#14532d;border:2px solid #f2b84b;color:#fff;font-weight:800;font-size:14px}
 .xstarw{filter:drop-shadow(0 0 6px #ffd700)}
 #nyBar{font-weight:800;color:#c98a00;white-space:nowrap}
@@ -688,7 +692,8 @@ body>#nyFx{z-index:25}
   <div id="sWait" class="swait" hidden></div>
   <div class="sgrp g1"><div class="shdr">Wyniki</div>
   <button class="sitem" id="sRank"></button>
-  <button class="sitem" id="sStats"></button></div>
+  <button class="sitem" id="sStats"></button>
+  <button class="sitem" id="sXmas" hidden></button></div>
   <div class="sgrp g2"><div class="shdr">Graj więcej</div>
   <button class="sitem" id="sArch"></button>
   <button class="sitem" id="sDuel"></button>
@@ -1220,8 +1225,13 @@ const XM={pre:'2026-12-20',from:'2026-12-24',to:'2026-12-31',end:Date.parse('202
   svg(w,newK){const L=XM.list().filter(x=>x.k!==XM.SK),P=XM.pos(Math.min(L.length,70)),st=XM.star();
     let s=`<svg width="${w}" height="${Math.round(w*1.15)}" viewBox="0 0 200 230" aria-hidden="true"><polygon points="100,20 40,110 160,110" fill="#1f6b3a"/><polygon points="100,55 30,160 170,160" fill="#2a8a4a"/><polygon points="100,95 20,200 180,200" fill="#1f6b3a"/><rect x="88" y="200" width="24" height="22" fill="#6b4423"/><polygon${st?' class="xstarw"':''} points="100,6 105,18 118,18 108,26 112,38 100,31 88,38 92,26 82,18 95,18" fill="${st?'#ffd700':'#f5c542'}"${st?' stroke="#fff8c4" stroke-width="1.5"':''}/>`;
     P.forEach((p,i)=>{const b=L[i],r=w<60?9:8,nw=b.k===newK;s+=`<g${nw?' class="xnew"':''}>${nw?`<circle cx="${p[0]}" cy="${p[1]}" r="${r+4}" fill="none" stroke="#ffd700" stroke-width="2.5" opacity=".9"/>`:''}<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${XM.col[b.c]}" stroke="#1b2a1f" stroke-width="1.8"/><circle cx="${p[0]-r*.35}" cy="${p[1]-r*.35}" r="${r*.3}" fill="#fff" opacity=".75"/></g>`});return s+'</svg>'},
+  // v21.0.1: wyraźne przyciski udostępniania (po poziomie, w podsumowaniu dnia i na karcie choinki)
+  can(){return XM.on()&&XM.list().length>0},
+  btns(){return XM.can()?`<div class="xbtns"><button type="button" data-xs="x">${ic('tree',20)} Moja choinka na X</button><button type="button" class="x2" data-xs="s">${ic('send',18)} Wyślij choinkę znajomym</button></div>`:''},
+  sum(){return XM.can()?`<div class="xsum"><button type="button" class="xopen" data-xs="o" aria-label="Otwórz moją choinkę">${XM.svg(120)}Moja choinka: ${XM.cnt()}</button>${XM.btns()}</div>`:''},
+  bind(){document.querySelectorAll('#card [data-xs]').forEach(b=>b.onclick=b.dataset.xs==='x'?XM.shareX:b.dataset.xs==='s'?XM.share:XM.card)},
   cnt(){const n=XM.list().filter(x=>x.k!==XM.SK).length;return n+' '+(n===1?'bombka':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'bombki':'bombek')+(XM.star()?' i złota gwiazda':'')},
-  card(){const pre=!XM.on();try{SFX.carol()}catch(e){}open(`<h2>Moja choinka</h2><div class="xtree xbig">${XM.svg(300)}</div><p class="xcnt">${pre?'Bombki od Wigilii!':XM.cnt()}</p>${pre?'':(XM.full()?'<p style="text-align:center"><span class="xbadge">'+ic('medal',16)+' Pełna choinka</span></p>':`<p class="sub" style="text-align:center">Dni z bombką: ${XM.dcnt()} z 8. Bombka w każdy dzień 24–31.12 = odznaka „Pełna choinka”.</p>`)}<p class="sub">${pre?'Od 24 do 31 grudnia każde odgadnięte hasło to nowa bombka na Twojej choince. Każdy dzień ma inny kolor.':'Każde odgadnięte hasło w Święta to nowa bombka. Każdy dzień ma inny kolor.'}</p><div id="xRank"></div><div class="actions">${pre||!XM.list().length?'':'<button id="xShare">Udostępnij choinkę</button><button id="xX">Moja choinka na X</button>'}<button class="main" id="aClose">Zamknij</button></div>`);if(!pre){XM.rank();if($('xShare')){$('xShare').onclick=XM.share;$('xX').onclick=XM.shareX}}},
+  card(){const pre=!XM.on();try{SFX.carol()}catch(e){}open(`<h2>Moja choinka</h2><div class="xtree xbig">${XM.svg(300)}</div><p class="xcnt">${pre?'Bombki od Wigilii!':XM.cnt()}</p>${pre?'':(XM.full()?'<p style="text-align:center"><span class="xbadge">'+ic('medal',16)+' Pełna choinka</span></p>':`<p class="sub" style="text-align:center">Dni z bombką: ${XM.dcnt()} z 8. Bombka w każdy dzień 24–31.12 = odznaka „Pełna choinka”.</p>`)}<p class="sub">${pre?'Od 24 do 31 grudnia każde odgadnięte hasło to nowa bombka na Twojej choince. Każdy dzień ma inny kolor.':'Każde odgadnięte hasło w Święta to nowa bombka. Każdy dzień ma inny kolor.'}</p>${XM.btns()}<div id="xRank"></div><div class="actions"><button class="main" id="aClose">Zamknij</button></div>`);if(!pre){XM.rank();XM.bind()}},
   push(){const nick=store.get('sd2_nick','');if(!nick||store.get('sd2_moved',0)||!XM.on())return;const b=Math.min(32,XM.list().length);if(!b)return;
     fb().then(async({F,db})=>{const r=F.doc(db,'swieta',FBUID);let old=0;try{const g=await F.getDoc(r);if(g.exists())old=+g.data().b||0}catch(e){}
       if(b<=old)return;await F.setDoc(r,{n:String(nick).slice(0,20),b:Math.min(b,old+4),t:F.serverTimestamp()})}).catch(()=>{})},
@@ -1246,7 +1256,7 @@ const XM={pre:'2026-12-20',from:'2026-12-24',to:'2026-12-31',end:Date.parse('202
     copy(t)},
   shareX(){const u='https://x.com/intent/post?text='+encodeURIComponent(XM.txt()+' @Literiada');try{extOpen(u)}catch(e){location.href=u}},
   snow(){if(document.querySelector('.xsnow'))return;const d=document.createElement('div');d.className='xsnow';let h='';for(let i=0;i<18;i++)h+=`<i style="left:${(i*53)%100}%;animation-duration:${9+(i*7)%9}s;animation-delay:-${(i*3)%12}s;transform:scale(${.5+(i%4)*.2})"></i>`;d.innerHTML=h;document.body.appendChild(d)},
-  init(){const b=$('bXmas');if(!b)return;if(!XM.look()){b.hidden=true;return}b.hidden=false;b.innerHTML=XM.svg(22);b.onclick=XM.card;XM.snow()}};
+  init(){const b=$('bXmas'),m=$('sXmas');if(!b)return;if(m)m.hidden=!XM.look();if(!XM.look()){b.hidden=true;return}b.hidden=false;if(m){m.innerHTML=ic('tree',20)+'Moja choinka';m.onclick=sideGo(XM.card)}b.innerHTML=XM.svg(22);b.onclick=XM.card;XM.snow()}};
 function showResult(won,p){
   if(XM.st){XM.starRes(won);return}
   const v=val(answer), word=`<span class="answer">${answer}</span>`;
@@ -1260,7 +1270,7 @@ function showResult(won,p){
     :won&&RX()&&mode!=='free'?`<div class="cel"><span style="font-size:64px;line-height:1">🌿</span><div class="msg">${pick(CHEER[mk])}<small>Odgadnięte w ${guesses.length}. próbie</small></div></div>`
     :won?`<div class="cel">${medal(mk)}<div class="msg">${pick(CHEER[mk])}<small>${medalName[mk][0].toUpperCase()+medalName[mk].slice(1)} za ${guesses.length}. próbę</small>${bolt}${mode==='day'?'<span>'+klBadges(lvl)+'</span>':''}</div></div>`
     :`<div class="cel"><span style="color:var(--near)">${ic('sun',64)}</span><div class="msg">${pick(CHEER.lost)}<small>${mode==='arch'?'W archiwum czekają kolejne dni.':'Każdy dzień to nowe hasła.'}</small></div></div>`;
-  const xm=won&&mode!=='free'&&(XM.on()||XM.newK)?(XM.newK?`<div class="xgift">${ic('gift',72)}</div>`:'')+`<div class="xtree${XM.newK?' xin':''}">${XM.svg(170,XM.newK)}<div class="xcnt">${XM.newK?'Prezent: nowa bombka! ':''}${XM.cnt()} na choince</div>${XM.fullNew?'<span class="xbadge">'+ic('medal',16)+' Pełna choinka! Bombka w każdy dzień Świąt</span>':''}</div>`:'';XM.fullNew=0;if(XM.newK)setTimeout(()=>{try{SFX.bell(0)}catch(e){}},1100);XM.newK=null;if(xm)XM.init();
+  const xm=won&&mode!=='free'&&(XM.on()||XM.newK)?(XM.newK?`<div class="xgift">${ic('gift',72)}</div>`:'')+`<div class="xtree${XM.newK?' xin':''}">${XM.svg(170,XM.newK)}<div class="xcnt">${XM.newK?'Prezent: nowa bombka! ':''}${XM.cnt()} na choince</div>${XM.fullNew?'<span class="xbadge">'+ic('medal',16)+' Pełna choinka! Bombka w każdy dzień Świąt</span>':''}</div>${XM.btns()}`:'';XM.fullNew=0;if(XM.newK)setTimeout(()=>{try{SFX.bell(0)}catch(e){}},1100);XM.newK=null;if(xm)XM.init();
   const full=won&&mode!=='free'&&lvl===2?`<div class="full">Komplet! Wszystkie 3 hasła ${mode==='arch'?'tego dnia':'dnia'} odgadnięte.</div>`:'';
   if(mode!=='free'&&RX()){
     const okN=day.res.filter(r=>r==='won').length;
@@ -1286,7 +1296,7 @@ function showResult(won,p){
     if(gift)btns=`<div class="gift" style="width:100%">${ic('gift',44)}<div><b>Weekendowy prezent!</b><small>Masz ochotę na niespodziankę? Dodatkowe hasło za 12+ pkt, 10 minut na bonus i szansa na ekstra punkty.</small></div></div>`+btns;
     const endDay=done3(day)&&!(won&&lvl<2);
     open(`<div class="step">${mode==='arch'?'Archiwum '+shortDate(archKey)+' · ':''}${lvl===3?'Weekendowa niespodzianka':'Strona '+(lvl+1)+' z 4 · '+LV[lvl].n}</div><h2>${head}</h2>${cel}${xm}${full}${body}${endDay?shareBtns('R'):''}<div class="actions">${btns}</div>${menuRow('Pokaż planszę')}`);
-    bindShare('R');bindMenuRow();
+    bindShare('R');bindMenuRow();XM.bind();
     if($('aNext'))$('aNext').onclick=()=>{close();lvl++;loadDayLevel()};
     if($('aSum'))$('aSum').onclick=showStats;if($('aStar'))$('aStar').onclick=XM.startStar;
     if($('aP4'))$('aP4').onclick=startP4;
@@ -1350,6 +1360,7 @@ function showStats(){
   open(`${logo()}<div class="step">${mode==='arch'?'Archiwum · ':''}Strona 4 z 4 · Podsumowanie</div><h2>${mode==='arch'?'Dzień '+shortDate(archKey):'Twój dzień'}</h2>${rkInv}
   ${RX()?'':`<div class="bigpts ptsblock"><b>${day.pts.reduce((a,b)=>a+b,0)} pkt</b><small>${mode==='arch'?'ten dzień razem':'dziś razem'}${mode==='day'&&streakN()?' · 🔥 seria: '+dniPL(streakN()):''}${!RX()&&day.pts[4]?' · bonus dnia +'+day.pts[4]:''}</small></div>`}
   ${mode==='day'&&!RX()&&store.get('sd2_nick','')&&!store.get('sd2_moved',0)&&day.res.some(Boolean)?'<div id="rkTile" class="rkt2"><span class="sub">Sprawdzam miejsca w rankingu…</span></div>':''}
+  ${XM.sum()}
   <div class="daysum">${dayRows}${starRow}${bonusRow}</div>
   ${RX()?'<div class="relaxnote">🌿 Grasz na luzie: bez zegara, punktów i rankingu. Wyłączysz to w menu ☰.</div>':''}
   ${day.res.some(Boolean)?`${duelBtn?'<div class="shrow">':''}<button class="shbig" id="aShrS">${ic('send',18)} Udostępnij wynik</button><div class="shsheet" id="shSheet" hidden><button id="shX" class="shx"><span style="font-weight:800">𝕏</span> Na X</button><button id="shC">${ic('copy',16)} Kopiuj wynik</button><button id="shO">${ic('send',16)} Inne aplikacje</button><button id="shR" hidden>${ic('trophy',16)} Pochwal się miejscem</button></div>`.replace('</button><div class="shsheet"',duelBtn?'</button><button class="duelbig" id="aDuel">'+ic('rapier',18)+' Pojedynek</button></div><div class="shsheet"':'</button><div class="shsheet"'):''}
@@ -1375,7 +1386,7 @@ function showStats(){
   if($('aStat'))$('aStat').onclick=()=>tog('statBox');if($('aTrain'))$('aTrain').onclick=()=>tog('trainBox');
   if($('aBoards'))$('aBoards').onclick=()=>tog('boards');
   if($('aBack'))$('aBack').onclick=()=>{close();if(mode==='free')setMode('day')};
-  $('aArch').onclick=showArchive;$('aMenu').onclick=()=>sideSet(true);if($('aInv')&&!nextB)$('aInv').onclick=()=>inviteFriends();
+  $('aArch').onclick=showArchive;XM.bind();$('aMenu').onclick=()=>sideSet(true);if($('aInv')&&!nextB)$('aInv').onclick=()=>inviteFriends();
   if($('aDuel'))$('aDuel').onclick=showDuel;if($('aRank'))$('aRank').onclick=()=>showRanking();if($('aInv'))$('aInv').onclick=()=>inviteFriends();
   if(nextB)bindNext();
   if($('rkInv')){store.set('sd2_rk_first',true);
@@ -2355,7 +2366,7 @@ function helpGive(x){const t=store.get('sd2_day',null),my=t&&t.d===dayNo()?norm(
     catch(e){console.warn('pomoc',e);$('hGo').disabled=false;$('hGo').textContent='Wyślij podpowiedź';toast('Nie udało się wysłać. Prośba mogła zostać anulowana.',3000)}}}
 
 // ---- v19.1: zgłoszenia graczy (kolekcja reports), kosz (trash), kopia bazy, powitanie, zajęty nick
-const VER='21.0.0';
+const VER='21.0.1';
 const NICK_MSG='Ten pseudonim już gra w rankingu. Jeśli to Ty na innym urządzeniu albo w ikonie na pulpicie, przenieś wyniki: menu ☰ → Przenieś wyniki. Jeśli nie, wybierz inny pseudonim.';
 const nickKey=v=>'n-'+String(v).trim().toLowerCase().replace(/ /g,'~');
 async function nickClaim(v){try{const {F,db,uid}=await fb();const ref=F.doc(db,'nicks',nickKey(v));let d=null;
@@ -2529,7 +2540,7 @@ function showWelcome(){open(`${logo()}<h2>Witaj w Literiadzie!</h2>
   <div class="actions"><button class="main" id="aClose">Zagraj</button><button id="wFull">Pełna instrukcja</button></div>`);$('wFull').onclick=showHelp}
 // v21.0: krótka karta (3 punkty) + „Więcej” z pełną listą
 function showNews(){open(`<div class="step">Co nowego</div><h2>Literiada ${VER}</h2><ul class="news">
-  <li><b>${ic('tree',14)} Świąteczna choinka.</b> Od Wigilii do Sylwestra każde odgadnięte hasło wiesza na Twojej choince nową bombkę. Choinkę otworzysz ikoną w nagłówku.</li>
+  <li><b>${ic('tree',14)} Świąteczna choinka.</b> Od Wigilii do Sylwestra każde odgadnięte hasło wiesza na Twojej choince nową bombkę. Znajdziesz ją w podsumowaniu dnia, w menu ☰ i pod ikoną w nagłówku.</li>
   <li><b>${ic('calx',14)} Sezon 2026.</b> W rankingu obok „Łącznie” jest zakładka Sezon 2026. Zamyka się 31.12 o 23:59, a każda bombka doda wtedy 15 pkt. Potem rusza Sezon 2027.</li>
   <li><b>${ic('swords',14)} Pojedynki pod ręką.</b> Nowa ikona w nagłówku z czerwoną kropką, gdy czeka na Ciebie wyzwanie, i przycisk „Pojedynek” w podsumowaniu dnia.</li></ul>
   <button class="linkbtn" id="nMore" aria-expanded="false" style="padding:4px 0">Więcej ▾</button>
