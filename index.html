@@ -656,6 +656,7 @@ body.startp .board{opacity:.25}
 .xbtns button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;background:#14532d;border:2px solid #f2b84b;border-radius:10px;padding:11px 10px;color:#fff;font:800 1.05rem var(--body);cursor:pointer}
 .xbtns button svg{color:#f2b84b;flex:none}.xbtns button.x2{background:transparent;color:var(--ink);font-weight:700;font-size:.95rem;min-height:44px;padding:8px 10px}
 .xhow{display:flex;flex-direction:column;gap:6px;border:1px dashed #f2b84b;border-radius:10px;padding:10px;text-align:center;font-size:.95rem;color:var(--ink)}
+.xto{display:grid;grid-template-columns:1fr 1fr;gap:8px}.xto button{min-height:46px;font-size:1rem}
 .xsum{border:2px solid #f2b84b;border-radius:12px;padding:12px;margin:10px 0;text-align:center}.xsum .xopen{display:block;width:100%;background:none;border:0;padding:0;color:var(--ink);font:800 1.05rem var(--body);cursor:pointer}.xsum .xopen svg{display:block;margin:0 auto 4px}
 .xbadge{display:inline-block;margin:6px auto 0;padding:4px 10px;border-radius:999px;background:#14532d;border:2px solid #f2b84b;color:#fff;font-weight:800;font-size:14px}
 .xstarw{filter:drop-shadow(0 0 6px #ffd700)}
@@ -1261,8 +1262,18 @@ const XM={pre:'2026-12-20',from:'2026-12-24',to:'2026-12-31',end:Date.parse('202
     await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});g.drawImage(img,75,60,450,518);URL.revokeObjectURL(url);
     g.fillStyle='#fff';g.textAlign='center';g.font='bold 44px sans-serif';g.fillText('Moja choinka: '+XM.cnt(),W/2,640);g.font='28px sans-serif';g.fillStyle='#f5c542';g.fillText('literiada.github.io',W/2,700);
     return await new Promise(r=>c.toBlob(r,'image/png'))},
-  async share(){const t=XM.txt();if(!(matchMedia&&matchMedia('(pointer:coarse)').matches)){try{const b=await XM.png(),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='moja-choinka.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){}
-      try{await navigator.clipboard.writeText(t);toast('Obrazek pobrany, tekst skopiowany. Wklej w Telegramie lub Messengerze',3600)}catch(e){fallback(t)}return}
+  // v21.0.4: komputer – obrazek w schowku i widoczny wybór, dokąd wysłać; telefon – lista aplikacji
+  sTxt(){return XM.txt().replace('https://literiada.github.io/',XM.xUrl())},
+  async save(){try{const b=await XM.png(),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='moja-choinka.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Obrazek jest w folderze Pobrane: moja-choinka.png',3600)}catch(e){toast('Nie udało się zapisać obrazka')}},
+  async share(ev){const t=XM.sTxt(),btn=ev&&ev.currentTarget;
+    if(!(matchMedia&&matchMedia('(pointer:coarse)').matches)){
+      let ok=false;try{await navigator.clipboard.write([new ClipboardItem({'image/png':XM.png()})]);ok=true}catch(e){}
+      const box=btn&&btn.closest('.xbtns');if(!box){copy(t);return}
+      box.querySelectorAll('.xhow').forEach(x=>x.remove());const h=document.createElement('div');h.className='xhow';btn.after(h);
+      h.innerHTML=(ok?'<b>Obrazek choinki skopiowany</b><span>Wybierz, dokąd wysłać. W rozmowie ze znajomym naciśnij <b>Ctrl+V</b> (Mac: Cmd+V).</span>':'<b>Wyślij choinkę</b><span>Zapisz obrazek i dołącz go do rozmowy ze znajomym.</span>')
+        +'<div class="xto"><button type="button" data-to="ms">Messenger</button><button type="button" data-to="wa">WhatsApp</button><button type="button" data-to="tg">Telegram</button><button type="button" data-to="ml">E-mail</button></div><button type="button" class="x2" data-to="cp">Kopiuj tekst z linkiem</button><button type="button" class="x2" data-to="sv">Zapisz obrazek na dysku</button>';
+      const E=encodeURIComponent,U={ms:'https://www.facebook.com/messages/',wa:'https://web.whatsapp.com/',tg:'https://web.telegram.org/',ml:'mailto:?subject='+E('Moja choinka w Literiadzie')+'&body='+E(t)};
+      h.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{const k=b.dataset.to;if(k==='cp')copy(t);else if(k==='sv')XM.save();else if(k==='ml')location.href=U.ml;else extOpen(U[k])});return}
     try{const b=await XM.png(),f=new File([b],'moja-choinka.png',{type:'image/png'});
       if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
     try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -1279,7 +1290,7 @@ const XM={pre:'2026-12-20',from:'2026-12-24',to:'2026-12-31',end:Date.parse('202
       XM.goX();return}
     let ok=false;try{await navigator.clipboard.write([new ClipboardItem({'image/png':XM.png()})]);ok=true}catch(e){}
     const box=btn&&btn.closest('.xbtns');if(!ok||!box){XM.goX();return}
-    let h=box.querySelector('.xhow');if(!h){h=document.createElement('div');h.className='xhow';btn.after(h)}
+    box.querySelectorAll('.xhow').forEach(x=>x.remove());const h=document.createElement('div');h.className='xhow';btn.after(h);
     h.innerHTML='<b>Obrazek choinki skopiowany</b><span>Otwórz wpis, kliknij w jego treść i naciśnij <b>Ctrl+V</b> (Mac: Cmd+V).</span><button type="button">Otwórz wpis na X</button>';
     h.querySelector('button').onclick=XM.goX},
   snow(){if(document.querySelector('.xsnow'))return;const d=document.createElement('div');d.className='xsnow';let h='';for(let i=0;i<18;i++)h+=`<i style="left:${(i*53)%100}%;animation-duration:${9+(i*7)%9}s;animation-delay:-${(i*3)%12}s;transform:scale(${.5+(i%4)*.2})"></i>`;d.innerHTML=h;document.body.appendChild(d)},
@@ -2393,7 +2404,7 @@ function helpGive(x){const t=store.get('sd2_day',null),my=t&&t.d===dayNo()?norm(
     catch(e){console.warn('pomoc',e);$('hGo').disabled=false;$('hGo').textContent='Wyślij podpowiedź';toast('Nie udało się wysłać. Prośba mogła zostać anulowana.',3000)}}}
 
 // ---- v19.1: zgłoszenia graczy (kolekcja reports), kosz (trash), kopia bazy, powitanie, zajęty nick
-const VER='21.0.3';
+const VER='21.0.4';
 const NICK_MSG='Ten pseudonim już gra w rankingu. Jeśli to Ty na innym urządzeniu albo w ikonie na pulpicie, przenieś wyniki: menu ☰ → Przenieś wyniki. Jeśli nie, wybierz inny pseudonim.';
 const nickKey=v=>'n-'+String(v).trim().toLowerCase().replace(/ /g,'~');
 async function nickClaim(v){try{const {F,db,uid}=await fb();const ref=F.doc(db,'nicks',nickKey(v));let d=null;
