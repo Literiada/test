@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TEST reguł v21.0 sezon – Literiada</title>
+<title>TEST reguł v21.1 turniej – Literiada</title>
 <style>body{font:16px system-ui;background:#111;color:#eee;max-width:760px;margin:20px auto;padding:0 12px}
 h1{font-size:20px}button{font:700 16px system-ui;padding:10px 18px;border-radius:8px;border:0;background:#15803d;color:#fff;cursor:pointer}
 table{border-collapse:collapse;width:100%;margin-top:14px}td{border-bottom:1px solid #333;padding:6px 4px;vertical-align:top}
 .ok{color:#4ade80;font-weight:700}.no{color:#f87171;font-weight:700}.sub{color:#aaa;font-size:13px}</style></head>
 <body>
-<h1>Test reguł v21.0 – sezony, stan po zamknięciu (tylko literiada-test)</h1>
-<p class="sub">Strona zapisuje testowe dane do bazy testowej i sprawdza, czy reguła <b>sezon</b> przyjmuje poprawne zapisy i odrzuca błędne. Prawdziwa gra nie jest dotykana. Test trwa ok. 1 minuty.</p>
+<h1>Test reguł v21.1 – turniej (tylko literiada-test)</h1>
+<p class="sub">Strona tworzy próbny turniej TREG w bazie testowej, dwoje sztucznych graczy i sprawdza, co reguły przyjmują, a co odrzucają. Na końcu wszystko kasuje. Otwórz ją w tej przeglądarce, w której masz uprawnienia admina na stronie testowej. Prawdziwa gra nie jest dotykana.</p>
 <button id="go">Start testu</button>
 <p id="st" class="sub"></p>
 <table id="tb"></table>
@@ -15,30 +15,44 @@ table{border-collapse:collapse;width:100%;margin-top:14px}td{border-bottom:1px s
 const B='https://www.gstatic.com/firebasejs/12.18.0/';
 const CFG={apiKey:"AIzaSyDKfrs1BxFswSrQKbfvFrbMVWi0xPqz5B0",authDomain:"literiada-test.firebaseapp.com",projectId:"literiada-test",storageBucket:"literiada-test.firebasestorage.app",messagingSenderId:"695997348935",appId:"1:695997348935:web:5e2698d42a96f5fab18562"};
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms));
-const pad=n=>String(n).padStart(2,'0');
-const d=new Date(),day=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),mon=day.slice(0,7);
-const m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));const wk=m.getFullYear()+'-'+pad(m.getMonth()+1)+'-'+pad(m.getDate());
-const ST=()=>F_.serverTimestamp();let F_;
-const CASES=[
- ['1. Nowy zapis (a=566, b=0)',()=>({n:'Tester',a:566,b:0,t:ST()}),'PRZYJĘTY'],
- ['2. Punkty 2027 rosną, 2026 bez zmian',()=>({n:'Tester',a:566,b:40,t:ST()}),'PRZYJĘTY'],
- ['3. Zmiana zamrożonego 2026 (a=600)',()=>({n:'Tester',a:600,b:40,t:ST()}),'ODRZUCONY'],
- ['4. Dodatkowe pole (x)',()=>({n:'Tester',a:566,b:50,t:ST(),x:1}),'ODRZUCONY'],
- ['5. Czas z telefonu',()=>({n:'Tester',a:566,b:50,t:Date.now()}),'ODRZUCONY'],
- ['6. Ujemne punkty',()=>({n:'Tester',a:566,b:-5,t:ST()}),'ODRZUCONY'],
- ['7. Za długi nick',()=>({n:'X'.repeat(25),a:566,b:50,t:ST()}),'ODRZUCONY'],
- ['8. Poprawny kolejny zapis (b=60)',()=>({n:'Tester',a:566,b:60,t:ST()}),'PRZYJĘTY']];
 function row(a,b,c){const tr=document.createElement('tr');tr.innerHTML=`<td>${a}</td><td>${b}</td><td class="sub">${c||''}</td>`;$('tb').appendChild(tr)}
 $('go').onclick=async()=>{$('go').disabled=true;$('tb').innerHTML='';
  try{
   const [A,U,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
-  const app=A.initializeApp(CFG),auth=U.getAuth(app),db=F.getFirestore(app);
-  $('st').textContent='Logowanie…';const cr=await U.signInAnonymously(auth);const uid=cr.user.uid;
-  F_=F;let n=0;
-  for(const [name,mk,exp] of CASES){n++;$('st').textContent=`Test ${n}/${CASES.length}: ${name}`;
-   let got;try{await F.setDoc(F.doc(db,'sezon',uid),mk());got='PRZYJĘTY'}catch(e){got='ODRZUCONY'}
-   row(name,`<span class="${got===exp?'ok':'no'}">${got}</span>`,'oczekiwane: '+exp+(got===exp?' ✔':' ✘ BŁĄD'));await wait(1500)}
-  $('st').textContent='Gotowe. Zrób zrzut całej tabeli i wyślij.';
+  const mk=async n=>{const app=n?A.initializeApp(CFG,n):A.initializeApp(CFG),au=U.getAuth(app);if(au.authStateReady)await au.authStateReady();if(!au.currentUser)await U.signInAnonymously(au);return {db:F.getFirestore(app),u:au.currentUser.uid}};
+  $('st').textContent='Logowanie…';const M=await mk(),a=await mk('rega'),b=await mk('regb');
+  const ad=await F.getDoc(F.doc(M.db,'admins',M.u));if(!ad.exists()){$('st').textContent='Ta przeglądarka nie ma uprawnień admina w bazie testowej. Identyfikator: '+M.u;$('go').disabled=false;return}
+  const t='TREG',ST=F.serverTimestamp,now=Date.now(),D=(p,...x)=>F.doc(p.db,...x),kk=(r,x,f,u)=>t+'_'+r+'_'+x+'_'+f.u+'_'+u.u;
+  const clean=async()=>{for(const r of['R1','QF'])for(const x of[0,1])for(const [f,u] of[[a,b],[b,a]])for(const c of['tgame','tpriv'])await F.deleteDoc(D(M,c,kk(r,x,f,u))).catch(()=>{});for(const p of[a,b]){await F.deleteDoc(D(M,'tset',t+'_'+p.u)).catch(()=>{});await F.deleteDoc(D(M,'adj',p.u)).catch(()=>{})}await F.deleteDoc(D(M,'tour',t)).catch(()=>{})};
+  await clean();
+  const send=(p,q,r,w,x=0)=>{const f=x?q:p,u=x?p:q,o={t,r,x,fu:f.u,tu:u.u},B=F.writeBatch(p.db);B.set(D(p,'tgame',kk(r,x,f,u)),{...o,st:'new',ts:ST()});B.set(D(p,'tpriv',kk(r,x,f,u)),{...o,w,g:[]});return B.commit()};
+  const g=(p,q,r,ws,x=0)=>F.updateDoc(D(p,'tpriv',kk(r,x,q,p)),{g:ws});
+  const end=(p,q,r,ws,o,x=0)=>{const B=F.writeBatch(p.db);B.update(D(p,'tpriv',kk(r,x,q,p)),{g:ws});B.update(D(p,'tgame',kk(r,x,q,p)),{st:'done',...o,upd:ST()});return B.commit()};
+  const tour={n:'REG',p:{[a.u]:'A',[b.u]:'B'},ord:[a.u,b.u],sd:[a.u,b.u],t0:{R1:now-60000,R2:now-120000,QF:now-60000},dl:{R1:now+3600000,R2:now-60000,QF:now+3600000},xms:600000,mn:600000,r:{R1:[a.u+'|'+b.u],R2:[a.u+'|'+b.u],QF:[a.u+'|'+b.u]},fin:false};
+  const six=['rondo','zegar','palma','wazon','lwica','teatr'];
+  const T=[['Wypisanie przed losowaniem',()=>F.setDoc(D(a,'tset',t+'_'+a.u),{t,u:a.u,off:true,upd:now},{merge:true}),1],
+   ['Powrót przed losowaniem',()=>F.setDoc(D(a,'tset',t+'_'+a.u),{t,u:a.u,off:false,upd:now},{merge:true}),1],
+   ['Zwykły gracz tworzy turniej',()=>F.setDoc(D(a,'tour',t),tour),0],['Admin tworzy turniej',()=>F.setDoc(D(M,'tour',t),tour),1],
+   ['Wypisanie po losowaniu',()=>F.setDoc(D(a,'tset',t+'_'+a.u),{t,u:a.u,off:true,upd:now},{merge:true}),0],
+   ['Hasło po terminie rundy',()=>send(a,b,'R2','kotek'),0],['Hasło w rundzie, której nie ma',()=>send(a,b,'SF','kotek'),0],
+   ['Hasło A dla B',()=>send(a,b,'R1','kotek'),1],['To samo hasło drugi raz',()=>send(a,b,'R1','mleko'),0],['Hasło B dla A',()=>send(b,a,'R1','mleko'),1],
+   ['B czyta swoje hasło do zgadnięcia',()=>F.getDoc(D(b,'tpriv',kk('R1',0,a,b))),1],['Osoba spoza pary czyta hasło',()=>F.getDoc(D(M,'tpriv',kk('R1',0,a,b))),0],['Lista wszystkich haseł',()=>F.getDocs(F.collection(b.db,'tpriv')),0],
+   ['Lista wyników turnieju',()=>F.getDocs(F.query(F.collection(b.db,'tgame'),F.where('t','==',t))),1],
+   ['B: pierwsza próba',()=>g(b,a,'R1',['kubek']),1],['B: podmiana pierwszej próby',()=>g(b,a,'R1',['rondo','zegar']),0],['B: druga próba',()=>g(b,a,'R1',['kubek','rondo']),1],
+   ['B: zawyżone punkty',()=>end(b,a,'R1',['kubek','rondo','kotek'],{res:'won',tries:3,pts:360}),0],['B: wygrana bez trafienia',()=>end(b,a,'R1',['kubek','rondo','zegar'],{res:'won',tries:3,pts:40}),0],
+   ['B: poprawny wynik',()=>end(b,a,'R1',['kubek','rondo','kotek'],{res:'won',tries:3,pts:40}),1],['B: zmiana wyniku',()=>end(b,a,'R1',['kotek'],{res:'won',tries:1,pts:60}),0],
+   ['B zgłasza hasło po zakończeniu',()=>F.updateDoc(D(b,'tgame',kk('R1',0,a,b)),{st:'bad',w:'kotek',upd:ST()}),0],
+   ['Hasła do ćwierćfinału (A)',()=>send(a,b,'QF','kotek'),1],['Hasła do ćwierćfinału (B)',()=>send(b,a,'QF','kotek'),1],['Dogrywka bez remisu',()=>send(a,b,'QF','mleko',1),0],
+   ['A nie odgaduje (6 prób)',()=>end(a,b,'QF',six,{res:'lost',tries:6,pts:0}),1],['B nie odgaduje (6 prób)',()=>end(b,a,'QF',six,{res:'lost',tries:6,pts:0}),1],
+   ['Dogrywka po remisie',()=>send(a,b,'QF','mleko',1),1],['Wynik dogrywki',()=>end(a,b,'QF',['kubek','mleko'],{res:'won',tries:2,pts:10},1),1],
+   ['A poddaje rundę 1',()=>F.setDoc(D(a,'tset',t+'_'+a.u),{t,u:a.u,ff:['R1'],upd:now},{merge:true}),1],['A gra po poddaniu',()=>g(a,b,'R1',['kubek']),0],
+   ['B wycofuje się',()=>F.setDoc(D(b,'tset',t+'_'+b.u),{t,u:b.u,wd:true,wt:ST(),upd:now},{merge:true}),1],['B sam cofa wycofanie',()=>F.setDoc(D(b,'tset',t+'_'+b.u),{t,u:b.u,wd:false,upd:now},{merge:true}),0],
+   ['Admin przywraca B',()=>F.setDoc(D(M,'tset',t+'_'+b.u),{t,u:b.u,off:false,wd:false,ff:[],upd:now}),1],
+   ['Gracz dopisuje sobie punkty',()=>F.setDoc(D(a,'adj',a.u),{t27:100,upd:now},{merge:true}),0],['Admin dopisuje punkty dwóm graczom naraz',()=>{const B=F.writeBatch(M.db);for(const p of[a,b])B.set(D(M,'adj',p.u),{t27:100,upd:now},{merge:true});return B.commit()},1],
+   ['Gracz kończy turniej',()=>F.updateDoc(D(a,'tour',t),{fin:true}),0],['Admin tworzy etap i kończy turniej',()=>F.updateDoc(D(M,'tour',t),{'r.SF':[a.u+'|'],fin:true,upd:now}),1],['Po finale każdy widzi hasła',()=>F.getDoc(D(M,'tpriv',kk('R1',0,a,b))),1]];
+  let n=0,z=0;for(const [name,fn,exp] of T){n++;$('st').textContent=`Test ${n}/${T.length}: ${name}`;let got=1,er='';try{await fn()}catch(e){got=0;er=e.code||e.message}
+   const good=got===exp&&(got||/permission/.test(er));if(good)z++;row(n+'. '+name,`<span class="${good?'ok':'no'}">${got?'PRZYJĘTY':'ODRZUCONY'}</span>`,good?'✔':'✘ oczekiwane: '+(exp?'PRZYJĘTY':'ODRZUCONY')+(er?' ('+er+')':''))}
+  await clean();$('st').innerHTML=`<b style="font-size:20px">Zgodne: ${z} z ${T.length}</b>`;
  }catch(e){$('st').textContent='Błąd: '+(e.code||e.message);}
  $('go').disabled=false};
 </script>

@@ -670,11 +670,24 @@ body>#nyFx{z-index:25}
 .xcnt{font-weight:700;margin:6px 0}
 .xrk{list-style:none;padding:0;margin:6px 0}.xrk li{display:flex;justify-content:space-between;padding:5px 8px;border-bottom:1px solid var(--line)}.xrk li.me{font-weight:800;background:#f5c54233;border-radius:6px}
 
+/* v21.1 Turniej */
+#trBar{display:flex;align-items:center;gap:8px;background:#957636;color:#140e04;border-radius:10px;padding:6px 8px 6px 12px;font:600 .85rem/1.3 var(--body)}#trBar[hidden]{display:none}#trBar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-height:600px){#trBar{padding:2px 4px 2px 10px;font-size:.78rem;line-height:1.2}#trBar button{min-height:34px}}#trBar i{font-style:normal;font-weight:800}
+#trBar button{flex:none;min-height:40px;min-width:72px;border:0;border-radius:8px;background:#140e04;color:#fff;font:800 .9rem var(--body);padding:6px 12px;cursor:pointer}
+.trg{color:#d9a43a}.trg svg{vertical-align:-4px}.trvs{display:flex;align-items:center;justify-content:center;gap:12px;font-size:1.15rem;text-align:center}.trvs b{flex:1;overflow-wrap:anywhere}.trvs span{color:var(--muted);font-size:.85rem}
+.trst{flex-direction:column}.trst button{font-size:1.05rem;padding:14px}
+.trx{align-self:flex-end;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--key);color:var(--keyink);font:800 1.4rem var(--body);cursor:pointer;margin-bottom:-52px;z-index:1}
+.trbox{overflow-wrap:anywhere;display:flex;flex-direction:column;gap:8px;border:2px solid #957636;border-radius:12px;padding:12px}
+.trt{font-size:.95rem}.trt>div{display:grid;grid-template-columns:26px minmax(0,1fr) 64px 48px;gap:6px;padding:7px 6px;border-bottom:1px solid var(--line);align-items:center}.trt>div>:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}.trt .h{color:var(--muted);font-size:.78rem}.trt .me{background:#95763640;border-radius:6px;font-weight:800}.trt .cut{border-bottom:3px solid #957636}.trt .n{overflow-wrap:anywhere}
+.trh{margin-top:4px}.trm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:6px}.trm>span{overflow-wrap:anywhere}.trm>span:nth-child(3){text-align:right}.trm>b{text-align:center;font-variant-numeric:tabular-nums}.trm>b small{display:block;font-weight:400;color:var(--muted);font-size:.75rem}.trm .w{font-weight:800;color:#d9a43a}:root[data-theme="light"] .trm .w,:root[data-theme="light"] .trg{color:#7d5a10}
+.trm[data-tb]{cursor:pointer}.trbx{grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px}.trbx[hidden]{display:none}.trbs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.trb{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}.trb .mini{margin-top:2px}.trb .mini i{width:clamp(22px,7.5vw,30px);height:clamp(22px,7.5vw,30px)}.trw{text-transform:uppercase;letter-spacing:.05em;color:var(--ink)}
+.trc{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px;border:2px solid #957636;border-radius:12px}.trc b{font:800 1.6rem var(--display);overflow-wrap:anywhere}.trc small{color:var(--muted)}.trbs+.sub{margin-top:8px}.tra{display:flex;flex-direction:column;gap:12px}.card details>summary{cursor:pointer;font-weight:700;padding:8px 0;min-height:24px}.card details p{margin:6px 0}
+
 </style>
 
 <div id="sBelt" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Szerokość menu"></div>
 <div class="app">
   <div class="iab" id="iab" hidden></div>
+  <div id="trBar" hidden></div>
   <div class="top">
     <button class="icon menu" id="bMenu" aria-label="Menu" aria-controls="side" aria-expanded="false"></button>
     <div class="lvt"><b id="lvName"></b><small id="lvSub"></small></div>
@@ -699,6 +712,7 @@ body>#nyFx{z-index:25}
   <div class="sgrp g2"><div class="shdr">Graj więcej</div>
   <button class="sitem" id="sArch"></button>
   <button class="sitem" id="sDuel"></button>
+  <button class="sitem" id="sTour"></button>
   <button class="sitem" id="sTrain"></button></div>
   <div class="sgrp g3"><div class="shdr">Ze znajomymi</div>
   <button class="sitem" id="sCh"></button>
@@ -762,6 +776,7 @@ const START=Date.UTC(2026,9,25), DAY=864e5;
 const $=id=>document.getElementById(id);
 // ---- Ikony SVG (zamiast emoji, które na starszych Windowsach pokazują się jako puste prostokąty)
 const SVG={
+  crown:'<path d="M3.5 8l4 4L12 5l4.5 7 4-4-1.8 10H5.3z" fill="currentColor"/><path d="M5.5 21h13"/>',
   star:'<path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="currentColor"/>',
   spark:'<path d="M12 2v5M12 17v5M2 12h5M17 12h5M4.9 4.9l3.5 3.5M15.6 15.6l3.5 3.5M4.9 19.1l3.5-3.5M15.6 8.4l3.5-3.5"/>',
   tree:'<path d="M12 2l5 7h-3l4 6h-4l3 5H7l3-5H6l4-6H7z" fill="currentColor" stroke="none"/><path d="M12 20v2"/>',
@@ -882,6 +897,8 @@ const refOk=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(v);
 const cleanName=(v,d)=>{const t=String(v==null?'':v).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202f\u2060-\u206f\ufeff<>]/g,'').replace(/\s+/g,' ').trim().slice(0,20);return t||d};
 
 let mode='day', lvl=0, answer, guesses=[], cur='', done=false, busy=false;
+// v21.0: przełączniki testowe (?xmas=, ?sylw=, ?sezon=) działają tylko na stagingu (po podmianie projektu na literiada-test)
+var TST=('literiada-test'==='literiada-test');
 let day=null, freeLvl=0, archKey=null, duel=null;
 const curN=()=>mode==='arch'?Math.round((keyToUTC(archKey)-START)/DAY):(day&&typeof day.d==='number'?day.d:dayNo());
 const curKey=()=>mode==='arch'?archKey:utcToKey(START+curN()*DAY);
@@ -1077,7 +1094,7 @@ function submit(){
   busy=true;
   if(mode!=='free'){day.g[lvl]=guesses;saveDay()}else if(XM.st)XM.sg(guesses);
   const klGot=klCheck(s),klMsg=klAnnounce(klGot);if(klGot.length)rankSync();
-  if(duel)duelSave({g:guesses});
+  if(duel)duelSave({g:guesses});if(duel&&duel.tg)TR.prog();
   paint();
   const tiles=$('board').children[guesses.length-1].children;
   [...tiles].forEach((t,i)=>{t.style.animationDelay=(i*90)+'ms';t.classList.add('rev');SFX.tile(s[i],i*0.09)});
@@ -1106,7 +1123,7 @@ function finish(won){
   }
   if(duel){duelSave({g:guesses,res:won?'won':'lost',pts:won?pointsFor(answer,guesses.length):0});const nk=store.get('sd2_nick','');
     const dn=nk||cleanName(store.get('sd2_duel_name',''),'Gracz');
-    if(duel.ch){duelPush(dn,won);chDone(duel.ch,won)}else duelPush(dn,won)}
+    if(duel.tg)TR.done();else if(duel.ch){duelPush(dn,won);chDone(duel.ch,won)}else duelPush(dn,won)}
   view=null;paint();updTimer();
   if(won)SFX.win(0);else SFX.lose(0);
   toast(won?['Genialnie!','Wspaniale!','Świetnie!','Brawo!','Nieźle!','Uff, udało się!','Uratowane!'][guesses.length-1]+(snGot?' 🎯 '+pick(KL.sn.m)+(snGot==='t'?' Nowy tytuł: '+klTitle('sn',klVal('sn','a')):''):''):'Hasło: '+answer.toUpperCase(),snGot?3200:2000);
@@ -1192,10 +1209,11 @@ function updBadge(){const n=archPending(),b=$('arBadge');if(!b)return;b.hidden=!
   $('sArch').title=n?'Archiwum · zaległe dni: '+n:'Archiwum poprzednich dni';const c=chCount(),cb=$('chBadge');if(cb){cb.hidden=!c;cb.textContent=c}const db=$('dBadge');if(db){db.hidden=!c;db.textContent=c;$('bDuel').setAttribute('aria-label','Pojedynki i wyzwania'+(c?': czeka '+c:''))}
   const hc=HL.loaded?hlPending().length:0,hb=$('hlBadge');if(hb){hb.hidden=!hc;hb.textContent=hc}
   const rc=typeof RP!=='undefined'&&RP?repCount():0,rb=$('repBadge');if(rb){rb.hidden=!rc;rb.textContent=rc}
-  const w=$('sWait');if(w){const L=[[c,'sCh','swords','Wyzwania'],[hc,'sHlp','hand','Prośby o pomoc'],[rc,'sRep','inbox','Zgłoszenia graczy'],[n,'sArch','cal','Archiwum']].filter(x=>x[0]>0);
+  const tn=TR.need(),tb=$('trBadge');if(tb){tb.hidden=!tn;tb.textContent=tn}
+  const w=$('sWait');if(w){const L=[[c,'sCh','swords','Wyzwania'],[hc,'sHlp','hand','Prośby o pomoc'],[rc,'sRep','inbox','Zgłoszenia graczy'],[n,'sArch','cal','Archiwum'],[tn,'sTour','crown','Turniej: Twój ruch']].filter(x=>x[0]>0);
     w.hidden=!L.length;w.innerHTML=L.length?'<div class="shdr">Czeka na Ciebie</div>'+L.map(x=>`<button class="sitem" data-wt="${x[1]}">${ic(x[2],20)}${x[3]}<span class="badge">${x[0]}</span></button>`).join(''):'';
     w.querySelectorAll('[data-wt]').forEach(b=>b.onclick=()=>{const t=$(b.dataset.wt);if(t)t.click()})}
-  const d=$('mDot');if(d)d.hidden=!(n||c||hc||rc)||document.body.classList.contains('side-on')}
+  const d=$('mDot');if(d)d.hidden=!(n||c||hc||rc||tn)||document.body.classList.contains('side-on')}
 function close(){$('ov').hidden=true;SFX.hush();try{const f=$('nyFx');if(f&&(f.parentNode===$('ov')||!NY.bg))f.remove()}catch(e){}updBadge();setTimeout(menuHint,400);if(typeof NY!=='undefined'&&NY.pend)setTimeout(()=>{if(NY.pend&&!NY.busy())NY.go()},300)}
 function open(html){try{const f=$('nyFx');if(f&&f.parentNode===$('ov')&&!/Szczęśliwego 2027/.test(html))f.remove()}catch(e){}document.querySelectorAll('.hint').forEach(h=>h.remove());$('card').innerHTML=html;$('ov').hidden=false;const c=$('aClose');if(c)c.onclick=close}
 
@@ -1203,13 +1221,18 @@ function open(html){try{const f=$('nyFx');if(f&&f.parentNode===$('ov')&&!/Szczę
 // ---- v21.0 Święta: choinka z bombkami (tylko localStorage)
 const XM={pre:'2026-12-20',from:'2026-12-24',to:'2026-12-31',end:Date.parse('2026-12-31T23:59:00+01:00'),col:['#ffffff','#f5c542','#ff8a00','#d62828','#2f7de1','#8e44c9','#ff6fb5'],
   archOk(){const k=curKey();return mode==='arch'&&k>='2026-12-24'&&k<='2026-12-31'&&todayKey()<='2027-01-06'},
-  on(){try{if(location.search.includes('xmas=1')||localStorage.getItem('sd2_xmas_force')==='1')return true}catch(e){}const k=todayKey();return k>=XM.from&&Date.now()<XM.end},
-  look(){try{if(location.search.includes('xmas='))return true}catch(e){}if(XM.on())return true;const k=todayKey();return k>=XM.pre&&Date.now()<XM.end},
-  get(){const o=store.get('sd2_xmas',{b:{}});if(!o.b||typeof o.b!=='object')o.b={};return o},
+  on(){try{if(TST&&(location.search.includes('xmas=1')||localStorage.getItem('sd2_xmas_force')==='1'))return true}catch(e){}const k=todayKey();return k>=XM.from&&Date.now()<XM.end},
+  look(){try{if(TST&&location.search.includes('xmas='))return true}catch(e){}if(XM.on())return true;const k=todayKey();return k>=XM.pre&&Date.now()<XM.end},
+  get(){const o=store.get('sd2_xmas',{b:{}});if(!o.b||typeof o.b!=='object')o.b={};
+    // v21.0.5: bombki tylko za zagadki z dni 24–31.12 (dzień albo nadrobione z archiwum). Bombki za starsze zagadki usuwamy wstecz.
+    if(!o.v5){let ch=0;for(const k in o.b){if(k!==XM.SK&&!XM.okK(k.slice(0,10))){delete o.b[k];ch=1}}
+      const d={};for(const k in o.b){const t=k.slice(0,10);if(k!==XM.SK&&XM.okK(t))d[t]=1}o.d=d;if(o.fb&&!XM.fullOf(o))o.fb=0;o.v5=1;store.set('sd2_xmas',o);if(ch)XM.fix=1}
+    return o},
+  okK(k){return k>=XM.from&&k<=XM.to},
   ci(dk){const d=Math.round((Date.parse(dk)-Date.parse(XM.from))/864e5);return((d%7)+7)%7},
-  add(dk,l){const o=XM.get(),k=dk+'_'+l;if(o.b[k]!=null)return null;o.b[k]=XM.ci(todayKey());
+  add(dk,l){if(!XM.okK(dk))return null;const o=XM.get(),k=dk+'_'+l;if(o.b[k]!=null)return null;o.b[k]=XM.ci(todayKey());
     // v21.0: dni, w które gracz zdobył bombkę (do odznaki Pełna choinka)
-    if(!o.d||typeof o.d!=='object')o.d={};const t=todayKey();if(t>=XM.from&&t<=XM.to)o.d[t]=1;
+    if(!o.d||typeof o.d!=='object')o.d={};o.d[dk]=1;
     if(!o.fb&&XM.fullOf(o)){o.fb=1;XM.fullNew=1}store.set('sd2_xmas',o);return k},
   // Pełna choinka: bombka zdobyta w każdy z 8 dni 24–31.12
   days(){const a=[];for(let d=24;d<=31;d++)a.push('2026-12-'+d);return a},
@@ -1218,7 +1241,7 @@ const XM={pre:'2026-12-20',from:'2026-12-24',to:'2026-12-31',end:Date.parse('202
   dcnt(){const d=XM.get().d||{};return XM.days().filter(k=>d[k]).length},
   // Gwiazdka: poziom V tylko 25.12, po P3; nagroda = złota gwiazda (liczy się w rankingu świątecznym jak bombka)
   SD:'2026-12-25',SK:'2026-12-25_G',
-  starDay(){try{if(location.search.includes('xmas=star'))return true}catch(e){}return XM.on()&&todayKey()===XM.SD},
+  starDay(){try{if(TST&&location.search.includes('xmas=star'))return true}catch(e){}return XM.on()&&todayKey()===XM.SD},
   star(){return XM.get().b[XM.SK]!=null},
   starAvail(){const o=XM.get();if(duel||!day||!done3(day)||(o.s&&o.s.r))return false;return (mode==='day'&&XM.starDay())||(mode==='arch'&&curKey()===XM.SD&&todayKey()<='2027-01-06')},
   starWord(){const n=dkN(XM.SD),len=L[2].length;return wordFor(2,n+Math.floor(len/3))},
@@ -1246,9 +1269,9 @@ const XM={pre:'2026-12-20',from:'2026-12-24',to:'2026-12-31',end:Date.parse('202
   bind(){document.querySelectorAll('#card [data-xs]').forEach(b=>b.onclick=b.dataset.xs==='x'?XM.shareX:b.dataset.xs==='s'?XM.share:XM.card)},
   cnt(){const n=XM.list().filter(x=>x.k!==XM.SK).length;return n+' '+(n===1?'bombka':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'bombki':'bombek')+(XM.star()?' i złota gwiazda':'')},
   card(){const pre=!XM.on();clearTimeout(XM.ct);try{SFX.carol('cicha')}catch(e){}open(`<h2>Moja choinka</h2><div class="xtree xbig">${XM.svg(300)}</div><p class="xcnt">${pre?'Bombki od Wigilii!':XM.cnt()}</p>${pre?'':(XM.full()?'<p style="text-align:center"><span class="xbadge">'+ic('medal',16)+' Pełna choinka</span></p>':`<p class="sub" style="text-align:center">Dni z bombką: ${XM.dcnt()} z 8. Bombka w każdy dzień 24–31.12 = odznaka „Pełna choinka”.</p>`)}<p class="sub">${pre?'Od 24 do 31 grudnia każde odgadnięte hasło to nowa bombka na Twojej choince. Każdy dzień ma inny kolor.':'Każde odgadnięte hasło w Święta to nowa bombka. Każdy dzień ma inny kolor.'}</p>${XM.btns()}<div id="xRank"></div><div class="actions"><button class="main" id="aClose">Zamknij</button></div>`);if(!pre){XM.rank();XM.bind()}},
-  push(){const nick=store.get('sd2_nick','');if(!nick||store.get('sd2_moved',0)||!XM.on())return;const b=Math.min(32,XM.list().length);if(!b)return;
+  push(){const nick=store.get('sd2_nick','');if(!nick||store.get('sd2_moved',0)||!XM.on())return;const b=Math.min(32,XM.list().length);if(!b&&!XM.fix)return;
     fb().then(async({F,db})=>{const r=F.doc(db,'swieta',FBUID);let old=0;try{const g=await F.getDoc(r);if(g.exists())old=+g.data().b||0}catch(e){}
-      if(b<=old)return;await F.setDoc(r,{n:String(nick).slice(0,20),b:Math.min(b,old+4),t:F.serverTimestamp()})}).catch(()=>{})},
+      if(b===old)return;await F.setDoc(r,{n:String(nick).slice(0,20),b:b<old?b:Math.min(b,old+4),t:F.serverTimestamp()})}).catch(()=>{})},
   async rank(){const el=$('xRank');if(!el)return;try{const {F,db}=await fb();const q=await F.getDocs(F.collection(db,'swieta'));
       const L=q.docs.map(d=>({u:d.id,...d.data()})).filter(x=>x.b>0).map(x=>({...x,ts:x.t&&x.t.toMillis?x.t.toMillis():+x.t||0})).sort((a,b)=>b.b-a.b||a.ts-b.ts);
       if(!L.length){el.innerHTML='<p class="sub">Jeszcze nikt nie ma bombek. Bądź pierwszy!</p>';return}
@@ -1294,9 +1317,11 @@ const XM={pre:'2026-12-20',from:'2026-12-24',to:'2026-12-31',end:Date.parse('202
     h.innerHTML='<b>Obrazek choinki skopiowany</b><span>Otwórz wpis, kliknij w jego treść i naciśnij <b>Ctrl+V</b> (Mac: Cmd+V).</span><button type="button">Otwórz wpis na X</button>';
     h.querySelector('button').onclick=XM.goX},
   snow(){if(document.querySelector('.xsnow'))return;const d=document.createElement('div');d.className='xsnow';let h='';for(let i=0;i<18;i++)h+=`<i style="left:${(i*53)%100}%;animation-duration:${9+(i*7)%9}s;animation-delay:-${(i*3)%12}s;transform:scale(${.5+(i%4)*.2})"></i>`;d.innerHTML=h;document.body.appendChild(d)},
-  init(){const b=$('bXmas'),m=$('sXmas');if(!b)return;if(m)m.hidden=!XM.look();if(!XM.look()){b.hidden=true;return}b.hidden=false;if(m){m.innerHTML=ic('tree',20)+'Moja choinka';m.onclick=sideGo(XM.card)}b.innerHTML=XM.svg(22);b.onclick=XM.card;XM.snow()}};
+  init(){const b=$('bXmas'),m=$('sXmas');if(!b)return;if(m)m.hidden=!XM.look();if(!XM.look()){b.hidden=true;return}b.hidden=false;if(m){m.innerHTML=ic('tree',20)+'Moja choinka';m.onclick=sideGo(XM.card)}b.innerHTML=XM.svg(22);b.onclick=XM.card;XM.snow();
+    // v21.0.5: korekta liczby bombek w rankingu świątecznym (raz na urządzenie po zmianie zasad)
+    if(XM.on()){XM.get();setTimeout(()=>{XM.fix=1;XM.push();XM.fix=0},5000)}}};
 function showResult(won,p){
-  if(XM.st){XM.starRes(won);return}
+  if(XM.st){XM.starRes(won);return}if(duel&&duel.tg){TR.result(won);return}
   const v=val(answer), word=`<span class="answer">${answer}</span>`;
   let body,btns='';
   const koloW=won&&mode!=='free'&&!!day.kr[lvl];
@@ -1384,7 +1409,8 @@ function showStats(){
     return `<div class="bl"><div class="bh"><span>${l.n} · <span class="w">${r?w:'w trakcie'}</span></span><span>${RX()?(r==='won'?(day.kr[i]?'7/6 koło':g.length+'/6'):''):(r==='won'?(day.kr[i]?'<span style="color:#e5484d">'+ic('ring',18)+'</span>':medal(medalKind(g.length),18)):'')+day.pts[i]+' pkt'}</span></div><span class="mini">${g.map(x=>`<span class="mr">${[...x.w].map((ch,j)=>`<i style="background:${COL[x.s[j]]}">${ch}</i>`).join('')}</span>`).join('')}</span></div>`}).join('')
     :'<p class="sub">Plansze z tego dnia nie zostały zapisane: ten dzień rozegrano w starszej wersji gry, która zapamiętywała tylko wynik. Punkty są policzone.</p>';
   const bonusRow=!RX()&&day.pts[4]?`<div><span class="lvn" style="color:#3b82f6">+</span><span class="w" style="letter-spacing:0;text-transform:none">Bonus dnia<small>ukończony dzień${day.pts[4]>DAYB?' i czysty dzień bez koła':''}</small></span><span class="pt">+${day.pts[4]} pkt</span></div>`:'';
-  const xs=XM.get().s,starRow=(curKey()===XM.SD&&xs&&xs.r)?`<div class="${xs.r==='lost'?'lostr':''}"><span class="lvn" style="color:#f5c542">${ic('star',14)}</span><span class="w">${XM.starWord()}<small>Gwiazdka · ${xs.r==='won'?'odgadnięte w '+(xs.n||'?')+'. próbie · złota gwiazda':'nieodgadnięte'}</small></span><span class="pt">${xs.r==='won'?'<span style="color:#f5c542">'+ic('star',16)+'</span>':''}</span></div>`:'';
+  const xs=XM.get().s,stM=xs&&xs.r&&Array.isArray(xs.g)&&xs.g.length?`<span class="mini" hidden>${xs.g.map(x=>`<span class="mr">${[...x.w].map((ch,j)=>`<i style="background:${COL[x.s[j]]}">${esc(ch)}</i>`).join('')}</span>`).join('')}</span>`:'';
+  const starRow=(curKey()===XM.SD&&xs&&xs.r)?`<div class="${xs.r==='lost'?'lostr':''}"${stM?' data-tog="s" role="button" tabindex="0" aria-expanded="false"':''}><span class="lvn" style="color:#f5c542">${ic('star',14)}</span><span class="w">${xs.r==='won'?`<span class="wtl">${[...XM.starWord()].map(ch=>`<i>${ch}</i>`).join('')}</span>`:XM.starWord()}<small>Gwiazdka · ${xs.r==='won'?'odgadnięte w '+(xs.n||'?')+'. próbie · złota gwiazda':'nieodgadnięte'}</small></span><span class="pt">${xs.r==='won'?'<span style="color:#f5c542">'+ic('star',16)+'</span>':''}${stM?' <span class="chev">'+ic('chev',16)+'</span>':''}</span>${stM}</div>`:'';
   const starBoard=(curKey()===XM.SD&&xs&&xs.g&&xs.g.length)?`<div class="bl"><div class="bh"><span>Gwiazdka · <span class="w">${xs.r?XM.starWord():'w trakcie'}</span></span><span>${xs.r==='won'?(xs.n||xs.g.length)+'/6':''}</span></div><span class="mini">${xs.g.map(x=>`<span class="mr">${[...x.w].map((ch,j)=>`<i style="background:${COL[x.s[j]]}">${ch}</i>`).join('')}</span>`).join('')}</span></div>`:'';
   const pend=archPending();
   const allDone=done3(day)&&!p4going(day);
@@ -1468,6 +1494,7 @@ function showHelp(){
   <p><b>Weekendowa niespodzianka.</b> W sobotę i niedzielę, po zakończeniu poziomu 3, gra zaproponuje dodatkowe hasło o trudności poziomu 3. Masz na nie 10 minut na bonus za czas (do 60 pkt) i możesz dorobić sobie ekstra punkty. Jeśli odmówisz, przycisk niespodzianki czeka w podsumowaniu do końca dnia.</p>
   <p><b>Pojedynek.</b> W menu wybierz Pojedynek: wymyśl 5-literowe hasło, a gra zrobi z niego link do wysłania znajomemu (Messenger, SMS, WhatsApp). Znajomy zgaduje Twoje słowo w 6 próbach, bez zegara i jokerów, a potem może odesłać Ci link ze swoim wynikiem i planszą. Pojedynki nie wpływają na punkty gry dnia.</p>
   <p><b>Wyzwania z rankingu.</b> Przy każdym graczu w rankingu jest przycisk „Wyzwij”: wpisujesz hasło, a gracz znajdzie je w menu ☰ → Wyzwania. Może je przyjąć albo odrzucić, a Ty dostaniesz informację o wyniku. Jedno wyzwanie dziennie do tej samej osoby, wyzwanie wygasa po 48 godzinach. Wyzwania wyłączysz w menu: Przyjmuję wyzwania.</p>
+  <p><b>Turniej Trzech Króli.</b> Od 1 do 14 stycznia 2027: trzy rundy pojedynków i puchar dla najlepszej ósemki. Pełne zasady, tabela, drabinka i archiwum są w menu ☰ → Turnieje.</p>
   <p><b>Seria dni.</b> Każdy dzień rozegrany w swoim dniu przedłuża serię 🔥. Dni nadrabiane w archiwum serii nie przedłużają. Serię widać w podsumowaniu dnia i w udostępnianym wyniku.</p>
   <p><b>Ranking graczy.</b> W menu ☰ wybierz Ranking graczy i podaj pseudonim (bez maila i hasła). Twoje punkty trafią do wspólnego rankingu: dziś, w tym tygodniu, w miesiącu i łącznie. Jest tam też tabela pojedynków. Ranking jest dobrowolny i w każdej chwili możesz się z niego usunąć.</p>
   <p><b>Klasyfikacje poboczne.</b> Obok rankingu głównego są dwie zabawowe klasyfikacje, bez punktów. <b>Błysk geniuszu</b> 💡: co najmniej 3 zielone litery w pierwszej minucie poziomu, liczy się do klasyfikacji <b>Sigm</b> (sigma to ktoś, kto od razu bierze się do roboty). <b>Za pięć dwunasta</b> ⏳: co najmniej 3 zielone litery w ostatniej minucie czasu z bonusem, liczy się do klasyfikacji <b>Prokrastynatorów</b>. Każde najwyżej raz na poziom dziennie. Za 1, 10, 25 i 50 zaliczeń dostajesz kolejne tytuły.</p>
@@ -1913,6 +1940,7 @@ const nvMM=v=>String(v||'').split('.').slice(0,2).join('.');
 function klDiag(col,err){try{if(!ADM||!ADM.staff)return;toast('Klasyfikacje ('+col+'): zapis odrzucony – '+String(err&&err.code||'błąd'),5000)}catch(e){}}
 async function klasDocs(F,db){const [a,b]=await Promise.all([F.getDocs(F.query(F.collection(db,'klas'),F.limit(500))),F.getDocs(F.query(F.collection(db,'klas2'),F.limit(500))).catch(()=>({docs:[]}))]);
   const m={};a.docs.forEach(d=>{m[d.id]=Object.assign({id:d.id},d.data())});b.docs.forEach(d=>{const x=d.data();const t=m[d.id]||(m[d.id]={id:d.id});for(const k in x){if(k==='upd'||k==='sts'){if(!(k in t)||(+x.upd||0)>(+t.upd||0))t[k]=x[k]}else if(!(k in t)||/^[sr]/.test(k)||k==='nick')t[k]=x[k]}});return Object.values(m)}
+const adjMap=q=>{const a={},t={};q.docs.forEach(d=>{const v=d.data();a[d.id]=+v.all||0;t[d.id]=+v.t27||0});RK.adj=a;RK.t27=t;RK.adjTs=Date.now()},t27=id=>RK.t27&&+RK.t27[id]||0;
 let RK={tab:'d',rows:null,duels:null,mine:null,err:null,cache:{},cnt:null,mePos:null,offTs:0,adj:null,adjTs:0};
 // v19.1: po przeniesieniu wyników nowe urządzenie zapisuje prev = stare urządzenie; starszy z pary znika z listy
 function dedupPrev(rows){const by={};rows.forEach(r=>by[r.id]=r);const hide=new Set();rows.forEach(r=>{const o=r.prev&&by[r.prev];if(o&&o.id!==r.id&&(+o.upd||0)<=(+r.upd||0))hide.add(o.id)});return rows.filter(r=>!hide.has(r.id))}
@@ -1924,7 +1952,7 @@ const rkMk=()=>todayKey().slice(0,7);
 // v18: każdy gracz trzyma osobno punkty dnia (dd), tygodnia (ww) i miesiąca (mm); ranking pobiera tylko top 50
 // ---- v21.0 Sezony: punkty wg roku zagadki do 31.12 23:59, potem Sezon 2026 zamrożony (kolekcja sezon)
 const SZ={cut:Date.parse('2026-12-31T23:59:00+01:00'),
-  closed(){try{if(location.search.includes('sezon=po'))return true}catch(e){}return Date.now()>=SZ.cut},
+  closed(){try{if(TST&&location.search.includes('sezon=po'))return true}catch(e){}return Date.now()>=SZ.cut},
   vals(){const h=store.get('sd2_hist',{});let tot=0,y6=0;for(const k in h){const v=(h[k]||[]).reduce((a,b)=>a+(+b||0),0);tot+=v;if(k<'2027')y6+=v}
     if(SZ.closed()){let sn=store.get('sd2_s26',null);if(sn==null){sn=Math.round(y6);store.set('sd2_s26',sn)}return{a:sn,b:Math.max(0,Math.round(tot-sn))}}
     return{a:Math.round(y6),b:Math.max(0,Math.round(tot-y6))}},
@@ -1935,11 +1963,11 @@ const SZ={cut:Date.parse('2026-12-31T23:59:00+01:00'),
     let bb={};if(SZ.closed()){try{const q=await F.getDocs(F.collection(db,'swieta'));q.docs.forEach(d=>bb[d.id]=+d.data().b||0)}catch(e){}}
     SZ.c={m,bb};SZ.ts=Date.now();return SZ.c},
   val(r,tab){const c=SZ.c||{m:{},bb:{}},z=c.m[r.id];
-    if(tab==='s7')return z?(+z.b||0):0;
+    if(tab==='s7')return (z?(+z.b||0):0)+t27(r.id);
     const base=z?(+z.a||0):(+r.all||0)+(RK.adj&&+RK.adj[r.id]||0);return base+(SZ.closed()?15*(+c.bb[r.id]||0):0)},
-  mine(tab){const v=SZ.vals();return tab==='s7'?v.b:v.a+(SZ.closed()?15*Math.min(32,XM.list().length):0)}};
+  mine(tab){const v=SZ.vals();return tab==='s7'?v.b+t27(FBUID):v.a+(SZ.closed()?15*Math.min(32,XM.list().length):0)}};
 function rkField(tab){return tab==='d'?['dd',todayKey()]:tab==='w'?['ww',rkWk()]:tab==='m'?['mm',rkMk()]:['all']}
-function rankVal(r,tab){if(tab==='s6'||tab==='s7')return SZ.val(r,tab);if(tab==='a')return (+r.all||0)+(RK.adj&&+RK.adj[r.id]||0);const [m,k]=rkField(tab),nv=+((r[m]||{})[k])||0;
+function rankVal(r,tab){if(tab==='s6'||tab==='s7')return SZ.val(r,tab);if(tab==='a')return (+r.all||0)+(RK.adj&&+RK.adj[r.id]||0)+t27(r.id);const [m,k]=rkField(tab),nv=+((r[m]||{})[k])||0;
   const [a,b]=rankRange(tab);let lv=0;const d=r.days||{};for(const x in d){const t=keyToUTC(x);if(t>=a&&t<=b)lv+=+d[x]||0}return Math.max(nv,lv)}
 function myVal(tab){if(tab==='s6'||tab==='s7')return SZ.mine(tab);const h=store.get('sd2_hist',{});if(tab==='a')return Math.round(sumRange(h,0,9e15));const [a,b]=rankRange(tab);return Math.round(sumRange(h,a,b))}
 function rankHTML(){const tab=RK.tab,nick=store.get('sd2_nick','');
@@ -2017,7 +2045,7 @@ async function rankLoad(force){const tab=RK.tab,c=RK.cache[tab];await admLoad();
       if(!big){const ps=await F.getDocs(F.query(col,F.limit(500)));rows=ps.docs.map(d=>Object.assign({id:d.id},d.data()))}
       rows=dedupPrev(rows);
       if(tab==='s6'||tab==='s7')await SZ.load(F,db);
-      if((tab==='a'||tab==='s6')&&(!RK.adj||Date.now()-RK.adjTs>300000)){try{const q=await F.getDocs(F.query(F.collection(db,'adj'),F.limit(500)));const a={};q.docs.forEach(d=>a[d.id]=+d.data().all||0);RK.adj=a;RK.adjTs=Date.now()}catch(e){RK.adj=RK.adj||{}}}
+      if((tab==='a'||tab==='s6'||tab==='s7')&&(!RK.adj||Date.now()-RK.adjTs>300000)){try{const q=await F.getDocs(F.query(F.collection(db,'adj'),F.limit(500)));adjMap(q)}catch(e){RK.adj=RK.adj||{}}}
       const mv=myVal(tab);
       if(big&&store.get('sd2_nick','')&&!RX()&&mv>0&&!rows.some(r=>r.id===uid)){try{const q=await F.getCountFromServer(F.query(col,F.where(fp,'>',mv)));mePos=q.data().count+1}catch(e){console.warn('ranking',e)}}}
     if(RK.cnt==null||force){try{RK.cnt=(await F.getCountFromServer(col)).data().count}catch(e){}}
@@ -2253,7 +2281,8 @@ async function admDel(r,ban){try{const {F,db,uid}=await fb();
     RK.cache={};toast((ban?'Usunięto i zablokowano: ':'Usunięto: ')+r.nick+(nd?' (pojedynki: '+nd+')':'')+' · kopia w Koszu',3000)}
   catch(e){console.warn('admin',e);toast('Nie udało się usunąć (nic nie zmieniono). Sprawdź, czy zasady Firestore v19.1 są opublikowane.',4000)}
   showRanking()}
-function admMergePick(r){const rows=(RK.rows||[]).filter(x=>x.id!==r.id).sort((a,b)=>((b.nick===r.nick)-(a.nick===r.nick))||((+b.all||0)-(+a.all||0))).slice(0,60);
+function admMergePick(r){if(TR.live()&&(TR.doc.p||{})[r.id]){toast('Ten gracz gra w turnieju. Wpisy połączysz po finale.',3600);return}
+  const rows=(RK.rows||[]).filter(x=>x.id!==r.id).sort((a,b)=>((b.nick===r.nick)-(a.nick===r.nick))||((+b.all||0)-(+a.all||0))).slice(0,60);
   open(`<div class="step">Panel twórcy gry</div><h2>Połącz wpisy</h2><p>Wpis <b>${esc(r.nick)}</b> (${+r.all||0} pkt łącznie) zostanie usunięty, a jego punkty łączne dopiszę do wpisu, który wybierzesz.</p><p class="sub">Wybierz wpis, który zostaje. Ten sam nick jest na górze listy.</p>
   <div class="dlog">${rows.map(x=>`<div><span>${esc(x.nick)} · ${+x.all||0} pkt</span><button class="linkbtn" data-mt="${esc(x.id)}" style="padding:0">Zostaw ten</button></div>`).join('')||'<p class="sub">Brak innych wpisów.</p>'}</div>
   <div class="actions"><button id="adNo">Anuluj</button></div>`);
@@ -2275,8 +2304,8 @@ async function admMergeAudit(r,t){open('<h2>Raport połączenia</h2><p class="su
   $('mgN').onclick=()=>admMergePick(r);$('mgA').onclick=()=>{$('mgA').disabled=true;admMerge(r,t)};$('mgC').onclick=()=>{$('mgC').disabled=true;admMerge(r,t,addC)}}
 async function admMerge(src,dst,addOv){try{const {F,db,uid}=await fb();const pd=await F.getDoc(F.doc(db,'players',src.id)),p=pd.exists()?pd.data():null,add=addOv!=null?Math.max(0,Math.round(+addOv||0)):Math.round(+((p&&p.all)!=null?p.all:src.all)||0);
     await F.setDoc(F.doc(db,'trash',src.id),{nick:String(src.nick||'?').slice(0,20),p,du:[],ban:false,why:'merge',into:dst.id,inton:String(dst.nick||'').slice(0,20),add,by:uid,byn:myNick(),ts:Date.now()});
-    const ad=await F.getDoc(F.doc(db,'adj',dst.id)),cur=ad.exists()?ad.data():{all:0,from:[]};
-    await F.setDoc(F.doc(db,'adj',dst.id),{all:(+cur.all||0)+add,from:[...(Array.isArray(cur.from)?cur.from:[]),String(src.nick||'?').slice(0,20)].slice(-20),upd:Date.now()});
+    const sd=await F.getDoc(F.doc(db,'adj',src.id)),s27=sd.exists()?+sd.data().t27||0:0;const ad=await F.getDoc(F.doc(db,'adj',dst.id)),cur=ad.exists()?ad.data():{all:0,from:[]};
+    await F.setDoc(F.doc(db,'adj',dst.id),{all:(+cur.all||0)+add,from:[...(Array.isArray(cur.from)?cur.from:[]),String(src.nick||'?').slice(0,20)].slice(-20),...(cur.t27!=null||s27?{t27:(+cur.t27||0)+s27}:{}),upd:Date.now()});
     await F.deleteDoc(F.doc(db,'players',src.id));try{await F.deleteDoc(F.doc(db,'klas',src.id))}catch(e){console.warn('klas',e)}try{await F.deleteDoc(F.doc(db,'klas2',src.id))}catch(e){console.warn('klas2',e)}if(String(src.nick||'').trim().toLowerCase()!==String(dst.nick||'').trim().toLowerCase())await nickDropAdm(String(src.nick||''));RK.cache={};RK.adj=null;toast('Połączono: +'+add+' pkt dla '+dst.nick,3000)}
   catch(e){console.warn('admin',e);toast('Nie udało się połączyć. Sprawdź, czy zasady Firestore v19.1 są opublikowane.',4000)}
   showRanking(SZ.closed()?'s7':'a')}
@@ -2404,7 +2433,7 @@ function helpGive(x){const t=store.get('sd2_day',null),my=t&&t.d===dayNo()?norm(
     catch(e){console.warn('pomoc',e);$('hGo').disabled=false;$('hGo').textContent='Wyślij podpowiedź';toast('Nie udało się wysłać. Prośba mogła zostać anulowana.',3000)}}}
 
 // ---- v19.1: zgłoszenia graczy (kolekcja reports), kosz (trash), kopia bazy, powitanie, zajęty nick
-const VER='21.0.4';
+const VER='21.1.0';
 const NICK_MSG='Ten pseudonim już gra w rankingu. Jeśli to Ty na innym urządzeniu albo w ikonie na pulpicie, przenieś wyniki: menu ☰ → Przenieś wyniki. Jeśli nie, wybierz inny pseudonim.';
 const nickKey=v=>'n-'+String(v).trim().toLowerCase().replace(/ /g,'~');
 async function nickClaim(v){try{const {F,db,uid}=await fb();const ref=F.doc(db,'nicks',nickKey(v));let d=null;
@@ -2515,20 +2544,21 @@ async function trashRestore(x){try{const {F,db}=await fb();const msg=[];
     if(x.p){const cur=await F.getDoc(F.doc(db,'players',x.id));if(cur.exists())msg.push('wpis gracza już wrócił sam');else{await F.setDoc(F.doc(db,'players',x.id),x.p);msg.push('wpis przywrócony')}}
     let nd=0;for(const d of (x.du||[])){try{await F.setDoc(F.doc(db,'duels',d.id),d.d);nd++}catch(e){}}if(nd)msg.push('pojedynki: '+nd);
     if(x.ban){try{await F.deleteDoc(F.doc(db,'bans',x.id));msg.push('blokada zdjęta')}catch(e){}}
-    if(x.why==='merge'&&x.into){const ad=await F.getDoc(F.doc(db,'adj',x.into));if(ad.exists()){const a=ad.data(),v=Math.max(0,(+a.all||0)-(+x.add||0)),fr=Array.isArray(a.from)?a.from.slice():[];const i=fr.lastIndexOf(x.nick);if(i>=0)fr.splice(i,1);
-      if(v>0)await F.setDoc(F.doc(db,'adj',x.into),{all:v,from:fr,upd:Date.now()});else await F.deleteDoc(F.doc(db,'adj',x.into))}msg.push('punkty odjęte od '+(x.inton||'?'))}
+    if(x.why==='merge'&&x.into){const ad=await F.getDoc(F.doc(db,'adj',x.into));if(ad.exists()){const sd=await F.getDoc(F.doc(db,'adj',x.id)),s27=sd.exists()?+sd.data().t27||0:0;const a=ad.data(),v=Math.max(0,(+a.all||0)-(+x.add||0)),fr=Array.isArray(a.from)?a.from.slice():[];const i=fr.lastIndexOf(x.nick);if(i>=0)fr.splice(i,1);
+      if(v>0||a.t27)await F.setDoc(F.doc(db,'adj',x.into),{all:v,from:fr,...(a.t27!=null?{t27:Math.max(0,(+a.t27||0)-s27)}:{}),upd:Date.now()});else await F.deleteDoc(F.doc(db,'adj',x.into))}msg.push('punkty odjęte od '+(x.inton||'?'))}
     await F.deleteDoc(F.doc(db,'trash',x.id));RK.cache={};RK.adj=null;toast('Przywrócono: '+x.nick+' ('+msg.join(', ')+')',3600)}
   catch(e){console.warn('kosz',e);toast('Nie udało się przywrócić. Sprawdź zasady Firestore v19.1.',3600)}
   showAdminStats()}
-const BK_COLS=['players','duels','invites','invsent','challenges','chset','helps','admins','bans','reports','trash','adj','cfg'];
+const BK_COLS=['players','duels','invites','invsent','challenges','chset','helps','admins','bans','reports','trash','adj','cfg','tour','tgame','tset'];
 function dlFile(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 async function backupDl(){const b=$('bkDl');if(b){b.disabled=true;b.textContent='Pobieram bazę…'}
   try{const {F,db}=await fb();const out={app:'Literiada',v:VER,ts:Date.now(),col:{}};let n=0;const miss=[];
     for(const c of BK_COLS){try{const q=await F.getDocs(F.collection(db,c));out.col[c]={};q.docs.forEach(d=>{out.col[c][d.id]=d.data();n++})}catch(e){miss.push(c)}}
+    if(Object.values(out.col.tour||{}).some(t=>t.fin)){out.col.tpriv={};for(const id in out.col.tgame||{}){try{const d=await F.getDoc(F.doc(db,'tpriv',id));if(d.exists()){out.col.tpriv[id]=d.data();n++}}catch(e){}}}
     const now=new Date(),stamp=todayKey()+'_'+String(now.getHours()).padStart(2,'0')+String(now.getMinutes()).padStart(2,'0');
     dlFile('Literiada_baza_'+stamp+'.json',JSON.stringify(out,null,1),'application/json');
     const pl=out.col.players||{},adj=out.col.adj||{},mk=rkMk();
-    const rows=Object.entries(pl).map(([id,p])=>{const a=(adj[id]&&+adj[id].all)||0,ds=Object.keys(p.days||{}).sort();return [p.nick||'',(+p.all||0)+a,a,((p.mm||{})[mk])||0,ds.length?ds[ds.length-1]:'',id]}).sort((x,y)=>y[1]-x[1]);
+    const rows=Object.entries(pl).map(([id,p])=>{const a=adj[id]?(+adj[id].all||0)+(+adj[id].t27||0):0,ds=Object.keys(p.days||{}).sort();return [p.nick||'',(+p.all||0)+a,a,((p.mm||{})[mk])||0,ds.length?ds[ds.length-1]:'',id]}).sort((x,y)=>y[1]-x[1]);
     const cell=v=>{v=String(v);return /[;"\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
     const csv='﻿'+[['nick','punkty_lacznie','w_tym_dopisane','punkty_'+mk,'ostatni_dzien_gry','identyfikator'],...rows].map(r=>r.map(cell).join(';')).join('\r\n');
     setTimeout(()=>dlFile('Literiada_ranking_'+todayKey()+'.csv',csv,'text/csv'),900);
@@ -2554,9 +2584,9 @@ const mName=()=>new Date(keyToUTC(todayKey())).toLocaleDateString('pl-PL',{month
 async function rkPlaces(){if(RK.pl&&Date.now()-RK.pl.ts<90000)return RK.pl.r;
   const {F,db,uid}=await fb();if(RK.cnt!=null&&RK.cnt>250)return null;
   const q=await F.getDocs(F.collection(db,'players'));let rows=dedupPrev(q.docs.map(d=>Object.assign({id:d.id},d.data())));
-  try{const a=await F.getDocs(F.collection(db,'adj'));const m={};a.docs.forEach(d=>m[d.id]=+d.data().all||0);RK.adj=m;RK.adjTs=Date.now()}catch(e){}
+  try{const a=await F.getDocs(F.collection(db,'adj'));adjMap(a)}catch(e){}
   const prev=store.get('sd2_prev','');rows=rows.filter(r=>r.id!==uid&&r.id!==prev);
-  const r={};for(const [t] of RKT_TABS){const me=myVal(t)+(t==='a'&&RK.adj?(+RK.adj[uid]||0):0),vs=rows.map(x=>rankVal(x,t)).filter(v=>v>0);
+  const r={};for(const [t] of RKT_TABS){const me=myVal(t)+(t==='a'&&RK.adj?(+RK.adj[uid]||0)+t27(uid):0),vs=rows.map(x=>rankVal(x,t)).filter(v=>v>0);
     r[t]={me,pos:me>0?1+vs.filter(v=>v>me).length:0,n:vs.length+(me>0?1:0)}}
   RK.pl={ts:Date.now(),r};return r}
 function rkTileText(r){const L=RKT_TABS.filter(([t])=>r[t].pos).map(([t,l])=>`${l||mName()}: ${r[t].pos}. miejsce z ${r[t].n}`);
@@ -2578,11 +2608,14 @@ function showWelcome(){open(`${logo()}<h2>Witaj w Literiadzie!</h2>
   <div class="actions"><button class="main" id="aClose">Zagraj</button><button id="wFull">Pełna instrukcja</button></div>`);$('wFull').onclick=showHelp}
 // v21.0: krótka karta (3 punkty) + „Więcej” z pełną listą
 function showNews(){open(`<div class="step">Co nowego</div><h2>Literiada ${VER}</h2><ul class="news">
+  <li><b>${ic('crown',14)} Turniej Trzech Króli, 1–14.01.</b> Trzy rundy pojedynków, a potem puchar dla najlepszej ósemki. Grają osoby z co najmniej 1 pkt w Sezonie 2026. Losowanie par 31.12 o 20:00. Zasady i wypisanie się: menu ☰ → Turnieje.</li>
+  <li><b>${ic('star',14)} Plansza Gwiazdki.</b> W podsumowaniu 25.12 dotknij wiersza Gwiazdki, żeby rozwinąć planszę.</li>
   <li><b>${ic('tree',14)} Świąteczna choinka.</b> Od Wigilii do Sylwestra każde odgadnięte hasło wiesza na Twojej choince nową bombkę. Znajdziesz ją w podsumowaniu dnia, w menu ☰ i pod ikoną w nagłówku.</li>
   <li><b>${ic('calx',14)} Sezon 2026.</b> W rankingu obok „Łącznie” jest zakładka Sezon 2026. Zamyka się 31.12 o 23:59, a każda bombka doda wtedy 15 pkt. Potem rusza Sezon 2027.</li>
   <li><b>${ic('swords',14)} Pojedynki pod ręką.</b> Nowa ikona w nagłówku z czerwoną kropką, gdy czeka na Ciebie wyzwanie, i przycisk „Pojedynek” w podsumowaniu dnia.</li></ul>
   <button class="linkbtn" id="nMore" aria-expanded="false" style="padding:4px 0">Więcej ▾</button>
   <ul class="news" id="nList" hidden>
+  <li><b>Uczciwsze bombki.</b> Bombki dają tylko hasła z dni świątecznych 24–31.12: rozegrane w swoim dniu albo nadrobione w archiwum. Zagadki sprzed 24.12 bombek nie dają, a wcześniej przyznane za nie bombki zostały usunięte. Każdy może zebrać tyle samo.</li>
   <li><b>${ic('gift',14)} Prezent dnia.</b> Przy każdym odgadniętym haśle w Święta prezent się rozpakowuje i wiesza bombkę. Bombka w każdy dzień 24–31.12 daje odznakę „Pełna choinka”.</li>
   <li><b>${ic('star',14)} Gwiazdka 25.12.</b> W Boże Narodzenie po poziomie 3 czeka dodatkowe świąteczne hasło. Nagrodą jest złota gwiazda na czubek choinki.</li>
   <li><b>${ic('spark',14)} Sylwester.</b> 31.12 od 23:00 odliczanie do północy, potem fajerwerki i mistrz Sezonu 2026.</li>
@@ -2591,7 +2624,7 @@ function showNews(){open(`<div class="step">Co nowego</div><h2>Literiada ${VER}<
   <li><b>Pochwal się choinką.</b> Obrazek choinki wyślesz przez dowolną aplikację albo jako wpis na X.</li>
   <li><b>Świąteczne dźwięki.</b> Dzwoneczek przy nowej bombce i świąteczna melodia po każdym odgadniętym haśle. „Cicha noc” gra też przy otwarciu choinki. Wyciszenie gry wycisza też je.</li>
   <li><b>Etykiety w archiwum.</b> Podsumowanie dnia z archiwum pokazuje zdobyte Błyski geniuszu i Snajpera.</li>
-  <li><b>Gra na luzie i pojedynki</b> nie dają bombek. Bombkę daje hasło dnia i archiwum, także odgadnięte kołem ratunkowym.</li></ul>
+  <li><b>Gra na luzie i pojedynki</b> nie dają bombek. Bombkę daje hasło z dni 24–31.12, także nadrobione w archiwum i odgadnięte kołem ratunkowym. Zagadki sprzed 24.12 bombek nie dają.</li></ul>
   <div class="actions"><button class="main" id="aClose">Gramy!</button></div>`);
   $('nMore').onclick=()=>{const l=$('nList'),o=l.hidden;l.hidden=!o;$('nMore').textContent=o?'Mniej ▴':'Więcej ▾';$('nMore').setAttribute('aria-expanded',String(o))}}
 // ---- v21.0: karta zamknięcia Sezonu 2026 – raz dziennie 29–31.12 do 23:59
@@ -2599,7 +2632,7 @@ function s26Due(){const k=todayKey();return k>='2026-12-29'&&k<='2026-12-31'&&!S
 
 // ---- v21.0 Sylwester: odliczanie 31.12 od 23:00, fajerwerki o północy, karta „Szczęśliwego 2027” (zero zapisów do bazy)
 const NY={t0:Date.parse('2027-01-01T00:00:00+01:00'),from:Date.parse('2026-12-31T23:00:00+01:00'),
-  q(x){try{return location.search.includes('sylw='+x)}catch(e){return false}},
+  q(x){try{return TST&&location.search.includes('sylw='+x)}catch(e){return false}},
   init(){if(NY.q('cd')){NY.t0=Date.now()+15000;NY.from=Date.now()-1000}
     const now=Date.now();if(now>=NY.from&&now<NY.t0){NY.iv=setInterval(NY.tick,500);NY.tick()}},
   tick(){const left=NY.t0-Date.now();let b=$('nyBar');
@@ -2633,7 +2666,7 @@ const NY={t0:Date.parse('2027-01-01T00:00:00+01:00'),from:Date.parse('2026-12-31
 function showS26(){const k=todayKey(),last=k==='2026-12-31',v=SZ.vals(),nb=Object.keys((store.get('sd2_xmas',{})||{}).b||{}).length;
   open(`<div class="step">Sezon 2026</div><h2>${ic('calx',20)} ${last?'Dziś o 23:59 zamykamy Sezon 2026':'Sezon 2026 kończy się 31.12 o 23:59'}</h2>
   <p>Twój Sezon 2026: <b>${v.a} pkt</b>. Bombki na choince: <b>${nb}</b>${nb?' → przy zamknięciu dostaniesz <b>+'+nb*15+' pkt</b>':''}.</p>
-  <p>Każda bombka to 15 pkt doliczonych do tabeli Sezonu 2026. ${last?'Masz jeszcze dziś czas na kolejne bombki: hasła dnia i archiwum.':'Do Sylwestra każde odgadnięte hasło dnia i z archiwum dokłada bombkę.'} Wynik Sezonu 2026 zostanie potem zamrożony, a od 1 stycznia rusza Sezon 2027. Zakładka „Łącznie” się nie zmienia.</p>
+  <p>Każda bombka to 15 pkt doliczonych do tabeli Sezonu 2026. ${last?'Masz jeszcze dziś czas na kolejne bombki: hasła dnia i nadrobione hasła z dni 24–31.12.':'Do Sylwestra każde odgadnięte hasło z dni 24–31.12 dokłada bombkę, także nadrobione w archiwum.'} Wynik Sezonu 2026 zostanie potem zamrożony, a od 1 stycznia rusza Sezon 2027. Zakładka „Łącznie” się nie zmienia.</p>
   <div class="actions"><button class="main" id="aClose">Gramy!</button><button id="s26Rk">Zobacz Sezon 2026</button></div>`);$('s26Rk').onclick=()=>showRanking('s6')}
 function greet(){if(!$('ov').hidden)return;const h=store.get('sd2_hist',{});
   if(store.get('sd2_ver','')!==VER){const nw=nvMM(store.get('sd2_ver',''))!==nvMM(VER);store.set('sd2_ver',VER);if(nw&&Object.keys(h).length){showNews();return}}
@@ -2644,6 +2677,297 @@ function greet(){if(!$('ov').hidden)return;const h=store.get('sd2_hist',{});
   const s=streakN(),yp=Math.round(rsum(h[utcToKey(keyToUTC(todayKey())-DAY)]));
   const bits=[];if(s>1)bits.push('seria: '+s+' dni');if(yp>0&&!RX())bits.push('wczoraj '+yp+' pkt');
   toast('Cześć'+(nk?', '+nk:'')+'!'+(bits.length?' '+bits.join(' · '):''),3200)}
+// ---- v21.1 Turniej (Trzech Króli i kolejne). Kolekcje: tour, tgame (wyniki, jawne), tpriv (hasła i próby, widoczne dla pary, po turnieju dla wszystkich), tset (wypisanie, wycofanie, poddanie)
+// tour/T2027 = {n, p:{uid:nick}, ord:[uid], sd:[uid], t0:{R1:ms}, dl:{R1:ms}, xms, mn, r:{R1:['a|b','c|'], QF:[...]}, fin, arch}
+// tgame|tpriv/{t}_{r}_{x}_{fu}_{tu} – hasło od fu dla tu; x=1 to dogrywka (hasło wybiera gra)
+const TR={id:'T2027',name:'Turniej Trzech Króli',R:['R1','R2','R3'],C:['QF','SF','F'],BON:20,
+  N:{R1:'Runda 1',R2:'Runda 2',R3:'Runda 3',QF:'Ćwierćfinał',SF:'Półfinał',F:'Finał'},NM:{QF:'Ćwierćfinały',SF:'Półfinały',F:'Finał'},
+  D:{R1:['2027-01-01','2027-01-03'],R2:['2027-01-03','2027-01-05'],R3:['2027-01-05','2027-01-08'],QF:['2027-01-08','2027-01-10'],SF:['2027-01-10','2027-01-12'],F:['2027-01-12','2027-01-14']},
+  draw:Date.parse('2026-12-31T20:00:00+01:00'),doc:null,G:{},S:{},ts:0,fts:0,st:'',off:0,snz:{},q:null,ok:false,
+  ms(d){return Date.parse(d+'T00:00:00+01:00')},
+  gr:0,now(){return Date.now()+TR.off-TR.gr},
+  // czas serwera strony – żeby zły zegar w komputerze nie zamknął etapu za wcześnie
+  async sync(){if(TR.syn)return;TR.syn=1;try{const a=Date.now(),r=await fetch('manifest.webmanifest?'+a,{method:'HEAD',cache:'no-store'}),d=Date.parse(r.headers.get('date')||'');if(r.ok&&d){const o=d-(a+Date.now())/2;TR.off=Math.abs(o)>5000?o:0}}catch(e){}},
+  tms(t){return t&&t.toMillis?t.toMillis():typeof t==='number'?t:TR.now()},
+  key(r,x,fu,tu){return TR.id+'_'+r+'_'+x+'_'+fu+'_'+tu},
+  g(r,x,fu,tu){return TR.G[TR.key(r,x,fu,tu)]},
+  nk(u){return esc(((TR.doc||{}).p||{})[u]||'?')},
+  cup(r){return TR.C.includes(r)},
+  dl(r){return +((TR.doc.dl||{})[r])||0},t0(r){return +((TR.doc.t0||{})[r])||0},xms(){return +TR.doc.xms||43200000},sd(r){return TR.dl(r)-TR.xms()},
+  pairs(r){return ((TR.doc.r||{})[r]||[]).map(s=>{const p=String(s).split('|');return [p[0]||null,p[1]||null]})},
+  rounds(){return [...TR.R,...TR.C].filter(r=>(TR.doc.r||{})[r])},
+  inT(){return !!(TR.doc&&FBUID&&(TR.doc.p||{})[FBUID])},
+  live(){return !!TR.doc&&!TR.doc.fin},
+  // ---- wczytywanie: na start tylko własne mecze (mało odczytów), pełne dane przy tabeli i dla zespołu
+  async load(full){const {F,db,uid}=await fb();const d=await F.getDoc(F.doc(db,'tour',TR.id));TR.doc=d.exists()?d.data():null;TR.ok=true;
+    if(TR.doc&&TR.doc.fin){TR.ts=TR.fts=Date.now();return}
+    if(!TR.doc){const s=await F.getDoc(F.doc(db,'tset',TR.id+'_'+uid));TR.S={};if(s.exists())TR.S[uid]=s.data();TR.ts=Date.now();return}
+    if(full){const [g,s]=await Promise.all([F.getDocs(F.query(F.collection(db,'tgame'),F.where('t','==',TR.id))),F.getDocs(F.query(F.collection(db,'tset'),F.where('t','==',TR.id)))]);
+      TR.G={};g.docs.forEach(x=>TR.G[x.id]=x.data());TR.S={};s.docs.forEach(x=>{const v=x.data();TR.S[v.u]=v});TR.fts=Date.now()}
+    else if(TR.inT()){const [a,b]=await Promise.all([F.getDocs(F.query(F.collection(db,'tgame'),F.where('fu','==',uid))),F.getDocs(F.query(F.collection(db,'tgame'),F.where('tu','==',uid)))]);
+      [...a.docs,...b.docs].forEach(x=>{const v=x.data();if(v.t===TR.id)TR.G[x.id]=v});
+      const us=new Set([uid]);TR.rounds().forEach(r=>TR.pairs(r).forEach(p=>{if(p.includes(uid))p.forEach(u=>u&&us.add(u))}));
+      await Promise.all([...us].map(async u=>{const s=await F.getDoc(F.doc(db,'tset',TR.id+'_'+u));if(s.exists())TR.S[u]=s.data();else delete TR.S[u]}))}
+    TR.ts=Date.now()},
+  // ---- rozstrzyganie meczu
+  out(u,r,x){const s=TR.S[u];if(!s)return false;if((s.ff||[]).includes(x?r+'x':r))return true;return !!s.wd&&TR.tms(s.wt)<TR.dl(r)+(x?TR.xms():0)},
+  cmp(ga,gb,noPts){const w=g=>g.res==='won'?1:0;if(w(ga)!==w(gb))return w(ga)-w(gb);if(!w(ga))return 0;if(ga.tries!==gb.tries)return gb.tries-ga.tries;return noPts?0:(+ga.pts||0)-(+gb.pts||0)},
+  seed(a,b){const s=TR.doc.sd||[];return s.indexOf(a)<=s.indexOf(b)?a:b},
+  match(r,a,b){const m={r,a,b,st:'pend',w:null,k:'',pa:0,pb:0},end=(w,k)=>{m.st='done';m.w=w;m.k=k;return m};
+    if(!a||!b)return TR.now()<TR.t0(r)?m:end(a||b,'bye');// wolny los liczy się od startu rundy
+    let ga=TR.g(r,0,b,a),gb=TR.g(r,0,a,b);
+    // zgłoszone hasło: spoza słownika = autor przegrywa mecz; zgłoszone niesłusznie = zgłaszający nie odgadł
+    const fix=g=>g&&g.st==='bad'?(VALID.has(g.w)?{...g,st:'done',res:'lost',tries:6,pts:0}:null):g,ba=!!gb&&!fix(gb),bb=!!ga&&!fix(ga);ga=fix(ga)||undefined;gb=fix(gb)||undefined;
+    const dn=g=>!!g&&g.st==='done',da=dn(ga),db=dn(gb);
+    // hasło wysłane w ostatniej chwili, na które rywal nie zdążył zagrać, liczy się jak niewysłane
+    const lt=g=>!!g&&!dn(g)&&TR.now()>=TR.dl(r)&&TR.tms(g.ts)>TR.sd(r),sa=!!gb&&!lt(gb),sb=!!ga&&!lt(ga);
+    Object.assign(m,{ga,gb,da,db,sa,sb,pa:da?+ga.pts||0:0,pb:db?+gb.pts||0:0});
+    const bon=w=>{if(w===a&&sa)m.pa+=TR.BON;if(w===b&&sb)m.pb+=TR.BON};
+    if(da&&db){const c=TR.cmp(ga,gb);if(c)return end(c>0?a:b,'n');if(!TR.cup(r))return end(null,'draw');
+      m.x=true;const xa=TR.g(r,1,b,a),xb=TR.g(r,1,a,b),xda=dn(xa),xdb=dn(xb);Object.assign(m,{xa,xb,xda,xdb});
+      if(xda&&xdb){const z=TR.cmp(xa,xb,true);return z?end(z>0?a:b,'x'):end(TR.seed(a,b),'xs')}
+      const oa=TR.out(a,r,1),ob=TR.out(b,r,1);if(oa&&ob)return end(TR.seed(a,b),'xs');if(oa||ob)return end(oa?b:a,'x');
+      if(TR.now()<TR.dl(r)+TR.xms())return m;return xda!==xdb?end(xda?a:b,'x'):end(TR.seed(a,b),'xs')}
+    const fa=ba||TR.out(a,r),fb2=bb||TR.out(b,r),both=()=>{if(!TR.cup(r)||r==='F')return end(null,'wo2');if(fa&&fb2)return end(null,'wo2');return end(TR.seed(a,b),'wo2')};
+    if(fa&&fb2)return both();if(fa||fb2){const w=fa?b:a;bon(w);return end(w,'ff')}
+    if(TR.now()<TR.dl(r))return m;
+    const oka=sa&&(da||!sb),okb=sb&&(db||!sa);if(oka!==okb){const w=oka?a:b;bon(w);return end(w,'wo')}return both()},
+  ms_(r){return TR.pairs(r).map(([a,b])=>TR.match(r,a,b))},
+  mine(r){const p=TR.pairs(r).find(p=>p.includes(FBUID));return p?TR.match(r,FBUID,p[0]===FBUID?p[1]:p[0]):null},
+  // tabela eliminacji: wygrane, potem punkty, potem los (kolejność z losowania)
+  table(){const T={};(TR.doc.ord||Object.keys(TR.doc.p)).forEach((u,i)=>T[u]={u,i,w:0,l:0,d:0,p:0});
+    for(const r of TR.R)for(const m of TR.ms_(r)){if(m.st!=='done')continue;for(const [u,p] of [[m.a,m.pa],[m.b,m.pb]]){const t=T[u];if(!t)continue;t.p+=p;if(m.w===u)t.w++;else if(m.k==='draw')t.d++;else t.l++}}
+    return Object.values(T).sort((x,y)=>y.w-x.w||y.p-x.p||x.i-y.i)},
+  total(){const o={};for(const r of TR.rounds())for(const m of TR.ms_(r)){if(m.st!=='done')continue;if(m.a)o[m.a]=(o[m.a]||0)+m.pa;if(m.b)o[m.b]=(o[m.b]||0)+m.pb}return o},
+  cut(){const n=Object.keys(TR.doc.p).length;return n>=8?8:n>=4?4:2},
+  // ---- etapy
+  // etap liczy się z 3-minutowym zapasem po terminie, żeby nie wyprzedzić wyników przyjętych w ostatniej chwili
+  next(){TR.gr=TR.doc?Math.min(180000,(+TR.doc.mn||86400000)/10):0;try{return TR.next_()}finally{TR.gr=0}},
+  next_(){if(!TR.live())return null;const R=TR.doc.r||{},last=TR.C.filter(r=>R[r]).pop();
+    if(!last){const ok=TR.R.every(r=>TR.ms_(r).every(m=>m.st==='done'));return {to:'cup',ready:ok,due:ok&&TR.now()>=TR.dl('R3')}}
+    const ok=TR.ms_(last).every(m=>m.st==='done'),to=last==='QF'?'SF':last==='SF'?'F':'fin';return {to,from:last,ready:ok,due:ok&&(to==='fin'||TR.now()>=TR.dl(last))}},
+  plan(){const n=TR.next();if(!n)return null;const P=(a,b)=>(a||'')+'|'+(b||'');
+    if(n.to==='cup'){const e=TR.table().filter(t=>!(TR.S[t.u]&&TR.S[t.u].wd)).map(t=>t.u);if(e.length<2)return {to:'fin',sd:e,none:true};
+      if(e.length>=8){const s=e.slice(0,8);return {to:'QF',sd:s,l:[P(s[0],s[7]),P(s[3],s[4]),P(s[1],s[6]),P(s[2],s[5])]}}
+      if(e.length>=4){const s=e.slice(0,4);return {to:'SF',sd:s,l:[P(s[0],s[3]),P(s[1],s[2])]}}
+      return {to:'F',sd:e.slice(0,2),l:[P(e[0],e[1])]}}
+    if(n.to==='fin')return {to:'fin'};const w=TR.ms_(n.from).map(m=>m.w),l=[];for(let i=0;i<w.length;i+=2)l.push(P(w[i],w[i+1]));return {to:n.to,l}},
+  async make(){await TR.load(true);const n=TR.next(),p=TR.plan();if(!n||!n.ready||!p)return false;if(p.to==='fin')return TR.finish_(p);
+    const {F,db}=await fb(),ref=F.doc(db,'tour',TR.id);
+    return await F.runTransaction(db,async t=>{const d=await t.get(ref),v=d.exists()?d.data():null;if(!v||v.fin||(v.r||{})[p.to])return false;
+      const now=TR.now(),min=+v.mn||86400000,o={['r.'+p.to]:p.l,upd:Date.now()};if(p.sd)o.sd=p.sd;
+      if((+v.dl[p.to]||0)<now+min)o['dl.'+p.to]=now+min;// spóźnione utworzenie etapu: gracze zawsze mają co najmniej dobę
+      if((+v.t0[p.to]||0)>now)o['t0.'+p.to]=now;
+      t.update(ref,o);return p.to})},
+  async finish_(){const tot=TR.total(),row=m=>({a:m.a||'',b:m.b||'',w:m.w||'',k:m.k,pa:m.pa,pb:m.pb,ta:m.da?m.ga.tries:0,ra:m.da?m.ga.res:'',tb:m.db?m.gb.tries:0,rb:m.db?m.gb.res:'',...(m.x?{xa:m.xda?m.xa.tries:0,xra:m.xda?m.xa.res:'',xb:m.xdb?m.xb.tries:0,xrb:m.xdb?m.xb.res:''}:{})});
+    const M={};TR.rounds().forEach(r=>M[r]=TR.ms_(r).map(row));const f=(M.F||[])[0],ch=f?f.w:'',sec=f&&ch?(f.a===ch?f.b:f.a):'';
+    const th=(M.SF||[]).filter(m=>m.w).map(m=>m.a===m.w?m.b:m.a).filter(Boolean);
+    const arch={tab:TR.table().map(t=>({u:t.u,w:t.w,l:t.l,d:t.d,p:t.p})),m:M,ch,sec,th,ts:Date.now()};
+    // najpierw punkty (wartości stałe, powtórka niczego nie dubluje), na końcu zamknięcie turnieju
+    const {F,db}=await fb(),us=Object.keys(tot).filter(u=>tot[u]>0);
+    for(let i=0;i<us.length;i+=8){const b=F.writeBatch(db);us.slice(i,i+8).forEach(u=>b.set(F.doc(db,'adj',u),{t27:Math.min(20000,Math.round(tot[u])),upd:Date.now()},{merge:true}));await b.commit()}
+    await F.updateDoc(F.doc(db,'tour',TR.id),{arch,fin:true,upd:Date.now()});RK.cache={};RK.adj=null;return 'fin'},
+  // kolejny etap tworzy się sam, gdy admin albo Opiekun otworzy grę po terminie
+  async auto(){if(!ADM.staff||TR.bz||!TR.live())return;TR.bz=1;try{await TR.sync();for(let i=0;i<4;i++){await TR.load(true);const n=TR.next();if(!n||!n.due)break;const r=await TR.make();if(!r)break;toast(r==='fin'?'Turniej zakończony. Punkty dopisane do rankingu':'Utworzono etap turnieju: '+(TR.NM[r]||r),3600)}}catch(e){console.warn('turniej',e);toast('Turniej: nie udało się utworzyć etapu ('+String(e&&e.code||'błąd')+')',4000)}TR.bz=0},
+  // ---- stan gracza: co teraz zrobić
+  cur(){if(!TR.live()||!TR.inT())return null;const t=TR.now();
+    for(const r of TR.rounds()){const m=TR.mine(r);if(!m||m.st==='done'||t<TR.t0(r))continue;
+      if(m.x)return {r,m,op:m.b,x:1,play:!m.xda,wait:m.xda,end:TR.dl(r)+TR.xms()};
+      const send=!m.sa,play=m.sb&&!m.da;return {r,m,op:m.b,send,play,wait:!send&&!play,end:TR.dl(r)}}return null},
+  need(){const c=TR.ok&&TR.cur();return c&&(c.send||c.play)?1:0},
+  left(ms){const s=Math.max(0,Math.floor(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+' d '+h+' godz.':h?h+' godz. '+m+' min':Math.max(1,m)+' min'},
+  till(t){return new Date(t-60000).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})},
+  bar(){const el=$('trBar');if(!el)return;const c=TR.ok?TR.cur():null,h0=el.hidden;
+    if(!c||(duel&&duel.tg)){el.hidden=true;if(!h0)fitBoard();return}
+    const act=c.send||c.play,t=`<span><b>${TR.N[c.r]}${c.x?' · dogrywka':''}</b> · ${TR.nk(c.op)}<br>${act?'Twój ruch':'Czekamy na rywala'} · <i>${TR.left(c.end-TR.now())}</i></span><button type="button" id="trB">${act?'Graj':'Tabela'}</button>`;
+    if(TR.bh!==t||h0){TR.bh=t;el.innerHTML=t;el.hidden=false;$('trB').onclick=act?()=>TR.card(c):showTour;if(h0)setTimeout(fitBoard,30)}},
+  seen(k,set){const o=store.get('sd2_tr',{});if(set){o[TR.id+k]=1;store.set('sd2_tr',o)}return !!o[TR.id+k]},
+  // kolejka kart: statystyka rozstrzygniętego meczu, potem karta pojedynku
+  async queue(){TR.q=null;if(!TR.live()||!TR.inT())return;
+    if(TR.now()<TR.t0('R1')){const p=TR.mine('R1');if(!TR.seen('los')&&p)TR.q=()=>{TR.seen('los',1);const op=TR.pairs('R1').find(z=>z.includes(FBUID)).find(u=>u&&u!==FBUID);toast('Turniej: pary wylosowane. '+(op?'Twój pierwszy rywal: '+TR.doc.p[op]+', start 1.01':'W rundzie 1 masz wolny los'),6000)};return}
+    const un=TR.rounds().filter(r=>{const m=TR.mine(r);return m&&m.st==='done'&&!TR.seen(r)});
+    if(un.length){const r=un[un.length-1];TR.q=()=>{un.forEach(x=>TR.seen(x,1));TR.stat(r)};return}
+    const c=TR.cur();if(c&&(c.send||c.play)&&!TR.snz[c.r+(c.x||0)+!!c.send+!!c.play])TR.q=()=>{const n=TR.cur();if(n&&(n.send||n.play))TR.card(n)}},
+  pump(){TR.bar();if(!TR.q||!$('ov').hidden||NY.busy()||busy||document.hidden||!$('rpop').hidden||(duel&&!done)||document.querySelector('.hint')){TR.idle=0;return}
+    if(++TR.idle<2)return;const f=TR.q;TR.q=null;TR.idle=0;f()},
+  async refresh(){if(TR.rb)return;TR.rb=1;try{await TR.load();TR.flush();updBadge();TR.bar();await TR.queue()}catch(e){console.warn('turniej',e)}TR.rb=0},
+  init(){const b=$('sTour');if(b){b.innerHTML=ic('crown',20)+'Turnieje<span class="badge" id="trBadge" hidden></span>';b.onclick=sideGo(()=>showTour())}
+    setTimeout(async()=>{await TR.sync();await TR.refresh();await admLoad();
+      if(ADM.staff){if(TR.live())await TR.auto();else if(TR.ok&&!TR.doc&&TR.now()>=TR.draw&&TR.now()<TR.ms('2027-01-08'))toast('Czas losować turniej: menu, Turnieje',5000);TR.bar();updBadge();await TR.queue()}},2200);
+    setInterval(TR.pump,900);
+    const re=()=>{if(!document.hidden&&TR.live()&&TR.inT()&&!(duel&&duel.tg&&!done))TR.refresh()};setInterval(()=>{if(Date.now()-TR.ts>180000)re()},30000);
+    document.addEventListener('visibilitychange',()=>{if(Date.now()-TR.ts>60000)re()})},
+  // ---- karta pojedynku
+  card(c){const k=c.r+(c.x||0)+!!c.send+!!c.play;
+    open(`<div class="step">${TR.name}</div><h2><span class="trg">${ic('crown',24)}</span> ${TR.N[c.r]}${c.x?': dogrywka':''}</h2><p class="trvs"><b>${TR.nk(FBUID)}</b><span>kontra</span><b>${TR.nk(c.op)}</b></p>
+    ${c.x?`<p>W meczu był remis. Obaj gracze zgadują to samo hasło wybrane przez grę. Wygrywa mniejsza liczba prób, a przy kolejnym remisie wyższe miejsce w eliminacjach.</p>`:`<div class="dlog"><div><span>Twoje hasło dla rywala</span><b>${c.send?'do wysłania':'wysłane'}</b></div><div><span>Hasło od rywala</span><b>${c.m.da?'rozegrane':c.play?'czeka na Ciebie':'jeszcze nie przyszło'}</b></div></div>`}
+    <p>Czas do: <b>${TR.till(c.end)}</b> (zostało ${TR.left(c.end-TR.now())}).${c.send?` Hasło wyślij do <b>${TR.till(TR.sd(c.r))}</b>: jeśli wyślesz je później, a rywal nie zdąży zagrać, będzie jak niewysłane.`:''}</p>
+    <div class="actions trst">${c.play?`<button class="main" id="tcP">Zgaduj</button>`:''}${c.send?`<button class="${c.play?'':'main'}" id="tcS">Wyślij hasło</button>`:''}<button id="tcL">Później</button></div><button class="linkbtn" id="tcT">Tabela turnieju</button>`);
+    $('tcL').onclick=()=>{TR.snz[k]=1;close()};$('tcT').onclick=showTour;if($('tcS'))$('tcS').onclick=()=>TR.word(c);if($('tcP'))$('tcP').onclick=()=>TR.play(c)},
+  errT(e){return String(e&&e.code||'').includes('permission')?'Zapis odrzucony. Mógł minąć termin albo mecz jest już rozstrzygnięty.':'Nie udało się zapisać. Sprawdź internet i spróbuj ponownie.'},
+  word(c){open(`<div class="step">${TR.name} · ${TR.N[c.r]}</div><h2>Hasło dla: ${TR.nk(c.op)}</h2><p>Wpisz 5-literowe słowo ze słownika gry. Rywal zgaduje je w 6 próbach. Wysłanego hasła nie da się zmienić.</p>
+    <div class="dform"><label>Hasło (5 liter)<input id="dWord" maxlength="5" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label><p class="sub" id="dInfo">Wpisz słowo albo weź podpowiedź gry.</p></div>
+    <div class="actions"><button class="main" id="tSend">Wyślij hasło</button><button id="tSug">Podpowiedz słowo</button><button id="tBack">Wróć</button></div>`);
+    const wi=$('dWord'),info=$('dInfo'),chk=()=>{const w=wi.value.toLowerCase().replace(/[^a-ząćęłńóśźż]/g,'').slice(0,5);if(wi.value!==w)wi.value=w;
+      if(w.length<5){info.className='sub';info.textContent='Wpisz 5 liter ('+w.length+'/5).';return false}if(!VALID.has(w)){info.className='dbad';info.textContent='Nie ma takiego słowa w słowniku gry.';return false}
+      info.className='dok';info.textContent='✓ Słowo w słowniku · wartość '+val(w)+' pkt';return true};
+    wi.addEventListener('input',chk);$('tBack').onclick=()=>TR.card(c);$('tSug').onclick=()=>{const p=L[1+Math.floor(Math.random()*2)];wi.value=p[Math.floor(Math.random()*p.length)];chk()};
+    $('tSend').onclick=async()=>{if(!chk()){wi.focus();return}$('tSend').disabled=true;$('tSend').textContent='Wysyłam…';
+      try{const {F,db,uid}=await fb(),id=TR.key(c.r,0,uid,c.op),o={t:TR.id,r:c.r,x:0,fu:uid,tu:c.op},b=F.writeBatch(db);
+        b.set(F.doc(db,'tgame',id),{...o,st:'new',ts:F.serverTimestamp()});b.set(F.doc(db,'tpriv',id),{...o,w:wi.value,g:[]});await b.commit();
+        TR.G[id]={...o,st:'new',ts:TR.now()};toast('Hasło wysłane do: '+((TR.doc.p||{})[c.op]||''),2200);TR.after(c.r)}
+      catch(e){console.warn('turniej',e);if(!$('tSend'))return;$('tSend').disabled=false;$('tSend').textContent='Wyślij hasło';info.className='dbad';info.textContent=TR.errT(e)}};setTimeout(()=>wi.focus(),50)},
+  // po wysłaniu hasła albo rozegraniu: następny ruch albo zamknięcie karty
+  after(){const n=TR.cur();updBadge();if(n&&n.play)TR.card(n);else{close();TR.bar();TR.refresh()}},
+  // hasło dogrywki: to samo dla obu graczy, wyliczane z numeru meczu
+  xw(r,a,b){let h=2166136261;for(const ch of 'dogrywka|'+TR.id+'|'+r+'|'+[a,b].sort().join('|')){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}return L[2][h%L[2].length]},
+  async play(c){const x=c.x||0,id=TR.key(c.r,x,c.op,FBUID);const bt=$('tcP');if(bt)bt.disabled=true;
+    try{const {F,db}=await fb();const ref=F.doc(db,'tpriv',id);let p;
+      if(x&&!TR.G[id]){const o={t:TR.id,r:c.r,x:1,fu:c.op,tu:FBUID},b=F.writeBatch(db);p={...o,w:TR.xw(c.r,FBUID,c.op),g:[]};
+        b.set(F.doc(db,'tgame',id),{...o,st:'new',ts:F.serverTimestamp()});b.set(ref,p);await b.commit();TR.G[id]={...o,st:'new'}}
+      else{const d=await F.getDoc(ref);if(!d.exists())throw new Error('brak hasła');p=d.data()}
+      if(!VALID.has(p.w)){const b=F.writeBatch(db);b.update(F.doc(db,'tgame',id),{st:'bad',w:p.w,upd:F.serverTimestamp()});await b.commit();toast('Hasło rywala jest spoza słownika gry. Mecz wygrywasz walkowerem.',4500);close();await TR.refresh();return}
+      if(mode==='arch')loadDay();XM.st=0;const code='t'+id,rec=store.get('sd2_duels_in',{})[code]||{};
+      const sw=(p.g||[]).map(String),lw=(rec.g||[]).map(z=>z.w),ws=lw.length>sw.length&&sw.every((w,i)=>w===lw[i])?lw:sw;
+      duel={w:p.w,f:(TR.doc.p||{})[c.op]||'?',u:c.op,code,tg:id,r:c.r,x,op:c.op};mode='free';answer=p.w;guesses=ws.map(w=>({w,s:score(w,p.w)}));cur='';view=null;
+      const won=ws[ws.length-1]===p.w;done=won||ws.length>=6;document.body.classList.add('duel');close();paint();fitBoard();TR.bar();
+      if(done){TR.done(won);showResult(won,0)}else toast((x?'Dogrywka z: ':'Hasło od: ')+duel.f,1800)}
+    catch(e){console.warn('turniej',e);if(bt)bt.disabled=false;toast(TR.errT(e),3200)}},
+  // każda próba od razu do bazy (tablice w archiwum, bez zaczynania od nowa)
+  prog(){const ws=guesses.map(g=>g.w);if(!ws.length||ws.length>=6||ws[ws.length-1]===answer)return;const id=duel.tg;fb().then(({F,db})=>F.updateDoc(F.doc(db,'tpriv',id),{g:ws})).catch(e=>console.warn('turniej',e))},
+  put(id,ws,w){const won=ws[ws.length-1]===w,o={st:'done',res:won?'won':'lost',tries:ws.length,pts:won?pointsFor(w,ws.length):0};
+    return fb().then(async({F,db})=>{const b=F.writeBatch(db);b.update(F.doc(db,'tpriv',id),{g:ws});b.update(F.doc(db,'tgame',id),{...o,upd:F.serverTimestamp()});await b.commit();Object.assign(TR.G[id]=TR.G[id]||{},o);
+      const q=store.get('sd2_tr_out',{});delete q[id];store.set('sd2_tr_out',q);return true})},
+  done(){const id=duel.tg,ws=guesses.map(g=>g.w),q=store.get('sd2_tr_out',{});q[id]={ws,w:answer};store.set('sd2_tr_out',q);
+    TR.dp=TR.put(id,ws,answer).catch(e=>{console.warn('turniej',e);if(String(e&&e.code||'').includes('permission')){const z=store.get('sd2_tr_out',{});delete z[id];store.set('sd2_tr_out',z);return 'late'}return false})},
+  // wynik, którego nie udało się wysłać (brak internetu), idzie przy następnym wczytaniu
+  flush(){const q=store.get('sd2_tr_out',{});for(const id in q){const g=TR.G[id];if(g&&g.st!=='new'){delete q[id];store.set('sd2_tr_out',q);continue}if(g&&!(duel&&duel.tg===id))TR.put(id,q[id].ws,q[id].w).then(()=>TR.refresh()).catch(e=>{if(String(e&&e.code||'').includes('permission')){const z=store.get('sd2_tr_out',{});delete z[id];store.set('sd2_tr_out',z)}})}},
+  // ekran po rozegraniu hasła
+  async result(won){const D=duel;open(`<div class="step">${TR.name} · ${TR.N[D.r]}</div><h2>${won?'Odgadnięte w '+guesses.length+'. próbie':'Tym razem się nie udało'}</h2><p>Hasło: <span class="answer">${answer}</span></p><p class="sub">Zapisuję wynik…</p>`);
+    const ok=await Promise.race([TR.dp||Promise.resolve(true),new Promise(r=>setTimeout(()=>r('slow'),8000))]);
+    if(duel!==D||$('ov').hidden)return;
+    if(ok==='late'){$('card').querySelector('.sub').textContent='Wynik przyszedł po terminie i nie został przyjęty.'}
+    else if(ok!==true){$('card').querySelector('.sub').textContent='Brak połączenia. Wynik jest zapisany w telefonie i wyślę go, gdy wróci internet. Otwórz grę ponownie przed końcem terminu.'}
+    else{try{await TR.load()}catch(e){}if(duel!==D||$('ov').hidden)return;const m=TR.mine(D.r);updBadge();
+      if(m&&m.st==='done'){TR.rounds().slice(0,TR.rounds().indexOf(D.r)+1).forEach(q=>{const z=TR.mine(q);if(z&&z.st==='done')TR.seen(q,1)});TR.stat(D.r);return}
+      const c=TR.cur();$('card').querySelector('.sub').textContent=m&&m.x&&!D.x?'Remis! O awansie zdecyduje dogrywka.':c&&c.send?'Wynik zapisany. Zostało jeszcze wysłanie hasła dla rywala.':'Wynik zapisany. Statystykę meczu zobaczysz, gdy skończy rywal.';
+      if(c&&(c.send||c.play)){const b=document.createElement('div');b.className='actions';b.innerHTML=`<button class="main" id="trN">${c.play?'Zagraj dogrywkę':'Wyślij hasło'}</button>`;$('card').appendChild(b);$('trN').onclick=()=>{setMode('day');c.play?TR.card(c):TR.word(c)}}}
+    const a=document.createElement('div');a.className='actions';a.innerHTML='<button id="trT">Tabela</button><button id="trD">Hasła dnia</button>';$('card').appendChild(a);$('trT').onclick=()=>{setMode('day');showTour()};$('trD').onclick=()=>setMode('day')},
+  // ---- opisy i plansze
+  kT:{bye:'wolny los',ff:'walkower (rezygnacja rywala)',wo:'walkower',wo2:'obustronny walkower',draw:'remis',x:'po dogrywce',xs:'dogrywka na remis, awans z wyższego miejsca'},
+  sc(res,t,x){return res==='won'?t+'. próba':res==='lost'?'nie odgadł(a)':x||'nie grał(a)'},
+  async priv(r,x,fu,tu,t){try{const {F,db}=await fb();const d=await F.getDoc(F.doc(db,'tpriv',(t||TR.id)+'_'+r+'_'+x+'_'+fu+'_'+tu));return d.exists()?d.data():null}catch(e){return null}},
+  brd(n,p){if(!p)return `<div class="trb"><b>${n}</b><span class="sub">bez próby</span></div>`;const g=(p.g||[]).filter(w=>typeof w==='string'&&w.length===5);
+    return `<div class="trb"><b>${n}</b><span class="sub">hasło: <b class="trw">${esc(p.w)}</b></span><span class="mini">${g.map(w=>`<span class="mr">${score(w,p.w).map((s,j)=>`<i style="background:${COL[s]}">${esc(w[j])}</i>`).join('')}</span>`).join('')||'<span class="sub">bez próby</span>'}</span></div>`},
+  async boards(el,r,a,b,x,P,t){el.innerHTML='<span class="sub">Wczytuję plansze…</span>';const nn=u=>esc((P||TR.doc.p||{})[u]||'?');
+    const [pa,pb,xa,xb]=await Promise.all([TR.priv(r,0,b,a,t),TR.priv(r,0,a,b,t),x?TR.priv(r,1,b,a,t):null,x?TR.priv(r,1,a,b,t):null]);
+    el.innerHTML=`<div class="trbs">${TR.brd(nn(a),pa)}${TR.brd(nn(b),pb)}</div>${x?`<p class="sub"><b>Dogrywka</b></p><div class="trbs">${TR.brd(nn(a),xa)}${TR.brd(nn(b),xb)}</div>`:''}`},
+  // ---- statystyka po pojedynku
+  async stat(r){const m0=TR.mine(r);if(!m0)return;open(`<div class="step">${TR.name}</div><h2>${TR.N[r]}</h2><p class="sub">Liczę statystyki…</p>`);
+    try{await TR.load(true)}catch(e){}if($('ov').hidden)return;const m=TR.mine(r);if(!m||m.st!=='done'){close();return}
+    const me=FBUID,win=m.w===me,rk=TR.table(),i=rk.findIndex(t=>t.u===me),t=rk[i],cut=TR.cut(),cup=TR.cup(r);let w=0,l=0,d=0;
+    TR.rounds().forEach(q=>{const z=TR.mine(q);if(z&&z.st==='done'){if(z.w===me)w++;else if(z.k==='draw')d++;else l++}});
+    const gap=(x,y)=>x.w!==y.w?(x.w-y.w)+' '+(x.w-y.w===1?'wygrana':'wygrane'):(x.p-y.p)+' pkt';
+    let pos='';if(!cup&&t)pos=`<div><span>Miejsce w tabeli</span><b>${i+1}. z ${rk.length}</b></div>`+(rk.length>cut?(i<cut?`<div><span>Przewaga nad ${cut+1}. miejscem</span><b>${gap(t,rk[cut])}</b></div>`:`<div><span>Do miejsca ${cut}. brakuje</span><b>${gap(rk[cut-1],t)}</b></div>`):'');
+    const head=m.k==='bye'?(cup?'Awans bez gry':'Wolny los'):win?(r==='F'?'Wygrywasz turniej!':cup?'Awans! '+(r==='QF'?'Grasz w półfinale':'Grasz w finale'):'Wygrana!'):m.k==='draw'?'Remis':cup?(r==='F'?'Drugie miejsce w turnieju':'Koniec gry w pucharze'):'Porażka';
+    const vs=m.k!=='bye';
+    open(`<button class="trx" id="tsX" aria-label="Zamknij">×</button><div class="step">${TR.name} · ${TR.N[r]}</div><h2>${win?`<span class="trg">${ic(r==='F'?'crown':'trophy',24)}</span> `:''}${head}</h2>
+    ${vs?`<p class="trvs"><b>${TR.nk(me)}</b><span>kontra</span><b>${TR.nk(m.b)}</b></p>${TR.kT[m.k]?`<p class="sub">${m.k==='ff'?(win?'Walkower: rywal zrezygnował.':'Walkower: rezygnacja z meczu.'):m.k==='wo'?(win?'Walkower: rywal nie zagrał w terminie.':'Walkower: brak hasła albo gry w terminie.'):'Rozstrzygnięcie: '+TR.kT[m.k]+'.'}</p>`:''}
+    <div class="dlog"><div><span>Twoje próby</span><b>${m.da?TR.sc(m.ga.res,m.ga.tries):'bez gry'}</b></div><div><span>Próby rywala</span><b>${m.db?TR.sc(m.gb.res,m.gb.tries):'bez gry'}</b></div>
+    ${m.x?`<div><span>Dogrywka: Ty / rywal</span><b>${m.xda?TR.sc(m.xa.res,m.xa.tries):'bez gry'} / ${m.xdb?TR.sc(m.xb.res,m.xb.tries):'bez gry'}</b></div>`:''}
+    <div><span>Punkty z meczu</span><b>${m.pa} pkt${(m.k==='wo'||m.k==='ff')&&win&&m.sa?' (w tym +'+TR.BON+' za walkower)':''}</b></div>`:'<p>W tej rundzie nie masz rywala. Dostajesz wygraną bez gry.</p><div class="dlog">'}
+    <div><span>Bilans: wygrane – porażki${d?' – remisy':''}</span><b>${w} – ${l}${d?' – '+d:''}</b></div>${pos}</div>
+    ${vs?'<div id="tsB"></div>':''}<div class="actions"><button class="main" id="aXtr"><span style="font-weight:800">𝕏</span> Pochwal się na X</button><button id="tsT">Tabela</button></div>`);
+    $('tsX').onclick=()=>{if(duel&&duel.tg)setMode('day');else close()};$('tsT').onclick=()=>{if(duel&&duel.tg)setMode('day');showTour()};
+    $('aXtr').onclick=()=>{const op=(TR.doc.p||{})[m.b]||'';xGo(`${TR.name} w Literiadzie, ${TR.N[r].toLowerCase()}:\n${head}${vs?' Rywal: '+op+'.':''}\n${vs&&m.da&&m.db?'Moje próby: '+(m.ga.res==='won'?m.ga.tries:'X')+'/6, rywal: '+(m.gb.res==='won'?m.gb.tries:'X')+'/6\n':''}Bilans: ${w}–${l}${!cup&&t?', miejsce '+(i+1)+'. z '+rk.length:''}\nhttps://literiada.github.io/ @Literiada`)};
+    if(vs&&$('tsB'))TR.boards($('tsB'),r,me,m.b,m.x)},
+  // ---- tabela, drabinka, archiwum
+  tabH(rows,P,cut,wd){return `<div class="trt"><div class="h"><span></span><span>Gracz</span><span>W–P–R</span><span>Pkt</span></div>${rows.map((t,i)=>`<div class="${t.u===FBUID?'me ':''}${rows.length>cut&&i===cut-1?'cut':''}"><span>${i+1}</span><span class="n">${esc(P[t.u]||'?')}${wd&&wd(t.u)?' <small>(wycofanie)</small>':''}</span><span>${t.w}–${t.l}–${t.d}</span><b>${t.p}</b></div>`).join('')}</div>`},
+  row(m,P,x){const nn=u=>u?esc(P[u]||'?'):'wolny los',s=(u,res,t)=>`<span class="${m.w&&m.w===u?'w':''}">${nn(u)}</span>`;
+    const mid=m.st==='pend'?(m.x?'dogrywka':'w toku'):m.k==='n'||m.k==='x'||m.k==='xs'||m.k==='draw'?`${m.ra==='won'?m.ta:'X'} : ${m.rb==='won'?m.tb:'X'}`:m.k==='bye'?'':'walkower';
+    return `<div class="trm"${x?` data-tb="${x}" role="button" tabindex="0" aria-expanded="false"`:''}>${s(m.a)}<b>${mid}${m.k==='x'||m.k==='xs'?`<small>dogrywka ${m.xra==='won'?m.xa:m.xra?'X':'–'} : ${m.xrb==='won'?m.xb:m.xrb?'X':'–'}</small>`:m.k==='draw'?'<small>remis</small>':''}</b>${s(m.b)}${x?`<div class="trbx" hidden></div>`:''}</div>`},
+  flat(m){return {a:m.a,b:m.b,w:m.w,k:m.k,st:m.st,x:m.x,ta:m.da?m.ga.tries:0,ra:m.da?m.ga.res:'',tb:m.db?m.gb.tries:0,rb:m.db?m.gb.res:'',xa:m.xda?m.xa.tries:0,xra:m.xda?m.xa.res:'',xb:m.xdb?m.xb.tries:0,xrb:m.xdb?m.xb.res:''}},
+  bra(M,P,pre){return TR.C.filter(r=>M[r]).map(r=>`<p class="trh"><b>${TR.NM[r]}</b></p>${M[r].map((m,i)=>TR.row(m,P,pre&&m.a&&m.b?pre+'|'+r+'|'+i:'')).join('')}`).join('')},
+  arch(d,id){const A=d.arch,P=d.p||{},nn=u=>esc(P[u]||'?');if(!A)return '';
+    return `<div class="tra"><div class="trc"><span class="trg">${ic('crown',34)}</span><b>${A.ch?nn(A.ch):'Bez zwycięzcy'}</b><small>${esc(d.n||TR.name)}</small></div>
+    <div class="dlog">${A.ch?`<div><span>1. miejsce</span><b>${nn(A.ch)}</b></div>`:''}${A.sec?`<div><span>2. miejsce</span><b>${nn(A.sec)}</b></div>`:''}${(A.th||[]).length?`<div><span>3. miejsce</span><b>${A.th.map(nn).join(', ')}</b></div>`:''}</div>
+    <p class="sub">Dotknij meczu, żeby zobaczyć hasła i tablice obu graczy.</p>${TR.bra(A.m,P,id)}
+    <details><summary>Tabela eliminacji</summary>${TR.tabH(A.tab,P,(d.sd||[]).length||8)}</details>
+    ${TR.R.filter(r=>A.m[r]).map(r=>`<details><summary>${TR.N[r]}</summary>${A.m[r].map((m,i)=>TR.row(m,P,m.a&&m.b?id+'|'+r+'|'+i:'')).join('')}</details>`).join('')}</div>`},
+  bindB(D){document.querySelectorAll('[data-tb]').forEach(e=>{const f=ev=>{if(ev.target.closest('.trbx'))return;const [id,r,i]=e.dataset.tb.split('|'),d=D[id],m=d.arch.m[r][+i],bx=e.querySelector('.trbx');bx.hidden=!bx.hidden;e.setAttribute('aria-expanded',String(!bx.hidden));if(!bx.hidden&&!bx.innerHTML)TR.boards(bx,r,m.a,m.b,m.k==='x'||m.k==='xs',d.p,id)};e.onclick=f;e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();f(ev)}}})},
+  rules(){return `<details><summary>Zasady turnieju</summary><p>Grają osoby z co najmniej 1 pkt w Sezonie 2026. Losowanie 31.12 o 20:00.</p>
+    <p><b>Pojedynek.</b> Każdy wysyła rywalowi hasło i zgaduje hasło od rywala w 6 próbach. Wygrywa ten, kto odgadł. Gdy odgadną obaj, decyduje mniejsza liczba prób, a potem punkty.</p>
+    <p><b>Eliminacje:</b> runda 1 (1–2.01), runda 2 (3–4.01), runda 3 (5–7.01). O miejscu decydują wygrane, potem punkty, potem los.</p>
+    <p><b>Puchar:</b> najlepsza ósemka. Ćwierćfinały 8–9.01, półfinały 10–11.01, finał 12–13.01. Przy mniej niż 8 graczach od razu półfinały najlepszej czwórki.</p>
+    <p><b>Remis w pucharze:</b> dogrywka tym samym hasłem dla obu, do 12:00 następnego dnia. Punkty z dogrywki się nie liczą.</p>
+    <p><b>Walkower.</b> Kto nie wyśle hasła albo nie zagra w terminie, przegrywa. Zwycięzca dostaje +${TR.BON} pkt, jeśli wysłał hasło, zanim mecz się rozstrzygnął. Hasło trzeba wysłać najpóźniej 12 godzin przed końcem rundy: późniejsze, na które rywal nie zdąży zagrać, liczy się jak niewysłane. Gdy w pucharze nie zagra nikt, awansuje wyżej rozstawiony, a finał zostaje bez zwycięzcy.</p>
+    <p><b>Punkty</b> z turnieju po finale trafiają do Sezonu 2027 i do rankingu Łącznie.</p>
+    <p><b>Ważne:</b> graj cały turniej w tej samej przeglądarce, na tym samym urządzeniu. Turniej rozpoznaje gracza po urządzeniu.</p></details>`}};
+async function trOwn(o){const {F,db,uid}=await fb();await F.setDoc(F.doc(db,'tset',TR.id+'_'+uid),{t:TR.id,u:uid,...o,upd:Date.now()},{merge:true})}
+async function showTour(){open(`<div class="step">Turnieje</div><h2><span class="trg">${ic('crown',24)}</span> ${TR.name}</h2><p class="sub">Wczytuję…</p><div class="actions"><button id="aClose">Zamknij</button></div>`);
+  let arc={};try{await admLoad();await TR.sync();if(ADM.staff&&TR.ok&&TR.live())await TR.auto();await TR.load(true);const {F,db}=await fb();const q=await F.getDocs(F.collection(db,'tour'));q.docs.forEach(d=>{const v=d.data();if(v.fin&&v.arch)arc[d.id]=v})}
+  catch(e){console.warn('turniej',e);if(!$('ov').hidden){const s=$('card').querySelector('.sub');if(s)s.textContent='Turniej jest chwilowo niedostępny. Sprawdź internet i spróbuj ponownie.'}return}
+  if($('ov').hidden)return;const D=TR.doc,me=FBUID,P=(D||{}).p||{},nick=store.get('sd2_nick','');let h='';
+  if(!D){const off=!!(TR.S[me]&&TR.S[me].off),open_=TR.now()<TR.draw;
+    h=`<p>Turniej trwa od 1 do 14 stycznia 2027. Trzy rundy eliminacji, potem puchar dla najlepszej ósemki.</p><p>Losowanie par: <b>31.12 o 20:00</b>. ${nick?'':'Żeby zagrać, dołącz najpierw do rankingu graczy.'}</p>`
+      +(nick?`<div class="trbox"><b>${off?'Nie bierzesz udziału w losowaniu':'Bierzesz udział w losowaniu'}</b><span class="sub">${off?'':'Warunek: co najmniej 1 pkt w Sezonie 2026. '}${open_?'Zmienisz to do 31.12 do 20:00.':'Zapisy są zamknięte.'}</span>${open_?`<div class="actions"><button id="trOff">${off?'Wracam do turnieju':'Nie losuj mnie do turnieju'}</button></div>`:''}</div>`:'')}
+  else if(!D.fin){const c=TR.cur(),M={};TR.C.forEach(r=>{if(D.r[r])M[r]=TR.ms_(r).map(TR.flat)});const wd=u=>!!(TR.S[u]&&TR.S[u].wd);
+    if(TR.inT()){const c2=c?`<b>${TR.N[c.r]}${c.x?' · dogrywka':''}: rywal ${TR.nk(c.op)}</b><span class="sub">${c.wait?'Twoje ruchy zrobione, czekamy na rywala.':'Twój ruch.'} Czas do ${TR.till(c.end)} (zostało ${TR.left(c.end-TR.now())}).</span><div class="actions">${c.wait?'':'<button class="main" id="trGo">Graj</button>'}${c.x||c.m.da&&c.m.sa?'':'<button id="trFf">Poddaję mecz</button>'}</div>`
+        :`<b>${wd(me)?'Wycofanie z turnieju':'Teraz nie masz meczu do rozegrania'}</b>`;
+      const sch=TR.R.map(r=>{const m=TR.mine(r);return m?`<div><span>${TR.N[r]} · do ${TR.till(TR.dl(r))}</span><b>${m.b?TR.nk(m.b):'wolny los'}${m.st==='done'?' · '+(m.w===me?'wygrana':m.k==='draw'?'remis':'porażka'):''}</b></div>`:''}).join('');
+      h+=`<div class="trbox">${c2}</div><details><summary>Twoi rywale w eliminacjach</summary><div class="dlog">${sch}</div></details>`}
+    if(Object.keys(M).length)h+=TR.bra(M,P);
+    const tb=TR.table();h+=`<p class="trh"><b>Tabela eliminacji</b></p>${TR.tabH(tb,P,(D.sd||[]).length||TR.cut(),wd)}<p class="sub">Linia oddziela miejsca z awansem do pucharu.</p>`;
+    h+=TR.R.map(r=>`<details><summary>${TR.N[r]}: mecze</summary>${TR.ms_(r).map(TR.flat).map(m=>TR.now()<TR.t0(r)&&m.st!=='done'?TR.row({...m,st:'pend'},P).replace('w toku','–'):TR.row(m,P)).join('')}</details>`).join('');
+    if(TR.inT()&&!wd(me))h+=`<button class="linkbtn" id="trWd">Wycofuję się z turnieju</button>`}
+  const ids=Object.keys(arc).sort().reverse();if(ids.length)h+=ids.map(i=>TR.arch(arc[i],i)).join('');
+  if(ADM.staff)h+=trStaff();
+  $('card').innerHTML=`<div class="step">Turnieje</div><h2><span class="trg">${ic('crown',24)}</span> ${D&&D.fin?'Archiwum turniejów':TR.name}</h2>${h}${TR.rules()}<div class="actions"><button class="main" id="aClose">Zamknij</button></div>`;
+  $('aClose').onclick=close;TR.bindB(arc);TR.bar();updBadge();
+  const tryDo=async(fn,msg)=>{try{await fn();toast(msg,2600)}catch(e){console.warn('turniej',e);toast(TR.errT(e),3400)}showTour()};
+  if($('trOff'))$('trOff').onclick=()=>{$('trOff').disabled=true;const off=!(TR.S[me]&&TR.S[me].off);tryDo(()=>trOwn({off}),off?'Nie trafisz do losowania':'Wracasz do losowania')};
+  if($('trGo'))$('trGo').onclick=()=>{const c=TR.cur();c?TR.card(c):showTour()};
+  if($('trFf'))$('trFf').onclick=()=>{const c=TR.cur();if(!c)return;conf('Poddać mecz?',`Rywal <b>${TR.nk(c.op)}</b> wygra ten mecz walkowerem. Zostajesz w turnieju. Tego nie da się cofnąć.`,'Poddaję mecz',()=>tryDo(()=>trOwn({ff:[...((TR.S[me]||{}).ff||[]),c.r]}),'Mecz poddany'),showTour)};
+  if($('trWd'))$('trWd').onclick=()=>conf('Wycofać się z turnieju?','Wszyscy kolejni rywale dostaną walkower. Rozegrane mecze zostają w tabeli. Tego nie cofniesz samodzielnie: przywrócić może tylko admin lub Opiekun gry.','Wycofuję się',()=>tryDo(async()=>{const {F}=await fb();await trOwn({wd:true,wt:F.serverTimestamp()})},'Wycofanie zapisane'),showTour);
+  trStaffBind(tryDo)}
+// ---- zespół: losowanie, etapy, przywracanie, dzień zapasu
+function trStaff(){const D=TR.doc;let b='';
+  if(!D)b=`<div class="actions"><button class="main" id="taDraw">${TR.now()<TR.draw&&!TST?'Lista do losowania':'Losuj turniej'}</button></div>`;
+  else if(!D.fin){const n=TR.next(),out=Object.values(TR.S).filter(s=>s.wd),nm=n.to==='cup'?'puchar':n.to==='fin'?'zakończenie i wypłata punktów':TR.NM[n.to];
+    b=`<p class="sub">Następny etap: <b>${nm}</b>. ${n.ready?'Wszystkie mecze rozstrzygnięte.':'Czekamy na rozstrzygnięcie meczów.'} Etap tworzy się sam, gdy otworzysz grę po terminie.</p><div class="actions"><button class="main" id="taNext" ${n.ready?'':'disabled'}>Utwórz teraz: ${nm}</button>${D.r.F&&!n.ready&&!D.sp?'<button id="taSp">Finał: użyj dnia zapasu</button>':''}</div>`
+      +(out.length?`<div class="dlog">${out.map(s=>`<div><span>${TR.nk(s.u)} · wycofanie</span><button class="linkbtn" data-tq="${esc(s.u)}" style="padding:0">Przywróć</button></div>`).join('')}</div>`:'')}
+  if(TST&&D&&ADM.me)b+='<div class="actions"><button id="taDel">[TEST] Skasuj turniej próbny</button></div>';
+  return b?`<div class="trbox"><b>Zespół gry</b>${b}</div>`:''}
+function trStaffBind(tryDo){
+  if($('taDraw'))$('taDraw').onclick=trDrawAsk;
+  if($('taNext'))$('taNext').onclick=()=>{const n=TR.next(),p=TR.plan(),t=p.to==='fin'?'Turniej zostanie zamknięty, tablice odkryte dla wszystkich, a punkty dopisane do Sezonu 2027 i rankingu Łącznie.':p.l.map(s=>{const [a,b]=s.split('|');return (a?TR.nk(a):'–')+' – '+(b?TR.nk(b):'wolny los')}).join('<br>');
+    conf(p.to==='fin'?'Zakończyć turniej?':'Utworzyć: '+TR.NM[p.to]+'?',t,'Tak',()=>tryDo(async()=>{if(!await TR.make())throw new Error('etap już istnieje')},'Gotowe'),showTour)};
+  if($('taSp'))$('taSp').onclick=()=>conf('Użyć dnia zapasu?','Termin finału przesunie się o dobę.','Przesuń',()=>tryDo(async()=>{const {F,db}=await fb();await F.updateDoc(F.doc(db,'tour',TR.id),{'dl.F':TR.dl('F')+(+TR.doc.mn||86400000),sp:true,upd:Date.now()})},'Termin finału przesunięty'),showTour);
+  document.querySelectorAll('[data-tq]').forEach(b=>b.onclick=()=>{const u=b.dataset.tq,s=TR.S[u];conf('Przywrócić gracza?',`<b>${TR.nk(u)}</b> wraca do meczu w toku i do kolejnych. Walkowery z zakończonych rund zostają.`,'Przywróć',()=>tryDo(async()=>{const {F,db}=await fb();const wt=TR.tms(s.wt),past=[];TR.rounds().forEach(r=>{const d=TR.dl(r),n=TR.now();if(d>wt&&d<=n)past.push(r);if(TR.cup(r)&&d+TR.xms()>wt&&d+TR.xms()<=n)past.push(r+'x')});
+    await F.setDoc(F.doc(db,'tset',TR.id+'_'+u),{t:TR.id,u,off:false,wd:false,ff:[...new Set([...(s.ff||[]),...past])],upd:Date.now()})},'Przywrócono gracza'),showTour)});
+  if($('taDel'))$('taDel').onclick=()=>conf('Skasować turniej próbny?','Zniknie losowanie, wszystkie mecze i ustawienia turnieju w bazie testowej.','Skasuj',()=>tryDo(async()=>{const {F,db}=await fb();const [g,s]=await Promise.all([F.getDocs(F.query(F.collection(db,'tgame'),F.where('t','==',TR.id))),F.getDocs(F.query(F.collection(db,'tset'),F.where('t','==',TR.id)))]);
+    for(const d of g.docs){await F.deleteDoc(F.doc(db,'tpriv',d.id));await F.deleteDoc(F.doc(db,'tgame',d.id))}for(const d of s.docs)await F.deleteDoc(F.doc(db,'tset',d.id));await F.deleteDoc(F.doc(db,'tour',TR.id));TR.G={};TR.S={};store.set('sd2_tr',{})},'Turniej próbny skasowany'),showTour)}
+async function trDrawAsk(){open('<h2>Losowanie turnieju</h2><p class="sub">Wczytuję graczy…</p>');let rows=[],off=new Set();
+  try{const {F,db}=await fb();const [ps,sz,ts]=await Promise.all([F.getDocs(F.query(F.collection(db,'players'),F.limit(500))),F.getDocs(F.query(F.collection(db,'sezon'),F.limit(500))),F.getDocs(F.query(F.collection(db,'tset'),F.where('t','==',TR.id)))]);
+    const Z={};sz.docs.forEach(d=>Z[d.id]=d.data());off=new Set(ts.docs.map(d=>d.data()).filter(d=>d.off).map(d=>d.u));
+    rows=dedupPrev(ps.docs.map(d=>Object.assign({id:d.id},d.data()))).map(r=>({id:r.id,n:String(r.nick||'?').slice(0,20),s:!!Z[r.id],v:Z[r.id]?+Z[r.id].a||0:+r.all||0})).filter(r=>r.v>0).sort((a,b)=>(b.s-a.s)||(b.v-a.v))}
+  catch(e){console.warn('turniej',e);open('<h2>Losowanie turnieju</h2><p class="dbad">Nie udało się wczytać graczy. Spróbuj ponownie.</p><div class="actions"><button id="aClose">Zamknij</button></div>');return}
+  const can=TR.now()>=TR.draw||TST;
+  open(`<div class="step">Zespół gry</div><h2>Losowanie turnieju</h2><p class="sub">Zaznaczeni gracze wejdą do losowania. Odznaczeni na starcie to osoby, które same się wypisały albo nie grały od wersji świątecznej (brak wpisu w kolekcji Sezon 2026).</p>
+  <p>Zaznaczonych: <b id="tdN"></b></p><div class="dlog">${rows.map(r=>`<div><label><input type="checkbox" data-td="${esc(r.id)}" ${r.s&&!off.has(r.id)?'checked':''}> ${esc(r.n)}</label><span class="sub">${r.v} pkt${off.has(r.id)?' · wypisanie':!r.s?' · dawno nie grał(a)':''}</span></div>`).join('')}</div>
+  ${TST?'<label class="fl">[TEST] Długość rundy w minutach (puste = prawdziwe daty)<input class="fi" id="tdM" inputmode="numeric" maxlength="4"></label>':''}
+  ${can?'':'<p class="sub">Losowanie odblokuje się 31.12 o 20:00.</p>'}<div class="actions"><button class="main" id="tdGo" ${can?'':'disabled'}>Losuj pary</button><button id="tdNo">Wróć</button></div>`);
+  const sel=()=>[...document.querySelectorAll('[data-td]')].filter(x=>x.checked).map(x=>x.dataset.td),cnt=()=>$('tdN').textContent=sel().length;cnt();
+  document.querySelectorAll('[data-td]').forEach(x=>x.onchange=cnt);$('tdNo').onclick=showTour;
+  $('tdGo').onclick=()=>{const u=sel(),min=TST&&$('tdM')?+$('tdM').value||0:0;if(u.length<3){toast('Do turnieju potrzeba co najmniej 3 graczy',2600);return}
+    conf('Wylosować pary?',`Graczy: <b>${u.length}</b>. Losowania nie da się powtórzyć. Po losowaniu wypisywanie jest zamknięte.`,'Losuj',async()=>{try{await trDraw(u,Object.fromEntries(rows.map(r=>[r.id,r.n])),min);toast('Pary wylosowane',2600)}catch(e){console.warn('turniej',e);toast(e&&e.message==='jest'?'Losowanie już się odbyło':TR.errT(e),3400)}showTour()},trDrawAsk)}}
+function trShuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const r=new Uint32Array(1);crypto.getRandomValues(r);const j=r[0]%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+// metoda kołowa: w 3 rundach każdy ma innego rywala, a wolny los przy nieparzystej liczbie trafia do trzech różnych osób
+function trRounds(us){const a=us.slice();if(a.length%2)a.push('');const n=a.length,out={};TR.R.forEach((r,k)=>{const q=k%(n-1),rot=[a[0],...a.slice(1).map((_,i)=>a[1+((i+q)%(n-1))])],l=[];for(let i=0;i<n/2;i++){const x=rot[i],y=rot[n-1-i];l.push(x?x+'|'+y:y+'|')}out[r]=l});return out}
+async function trDraw(us,nk,min){const {F,db}=await fb(),ref=F.doc(db,'tour',TR.id),ord=trShuffle(us),t0={},dl={},now=TR.now();
+  [...TR.R,...TR.C].forEach((r,i)=>{t0[r]=min?now+i*min*60000:TR.ms(TR.D[r][0]);dl[r]=min?now+(i+1)*min*60000:TR.ms(TR.D[r][1])});
+  await F.runTransaction(db,async t=>{const d=await t.get(ref);if(d.exists())throw new Error('jest');
+    t.set(ref,{n:TR.name+(min?' (próba)':' 2027'),p:Object.fromEntries(ord.map(u=>[u,nk[u]])),ord:trShuffle(us),sd:[],t0,dl,xms:min?min*30000:43200000,mn:min?min*60000:86400000,r:trRounds(ord),fin:false,upd:Date.now()})})}
 // ---- v19: ikona na pulpicie (instalacja jak aplikacja)
 let instEv=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;instLabel()});
@@ -2746,9 +3070,8 @@ if(store.get('sd2_nick',''))setTimeout(rankSync,3000);
 setTimeout(chNotify,3500);
 setTimeout(hlNotify,4500);setInterval(()=>{if(!document.hidden)hlNotify()},90000);setTimeout(helpWatch,5000);instLabel();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){helpPoll()}});
-// STAGING: bez Service Workera, stary SW tej ścieżki wyrejestrowany
 if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{if(new URL(r.scope).pathname.startsWith(location.pathname.replace(/[^/]*$/,'')))r.unregister()})).catch(()=>{});
-setTimeout(admLoad,2500);
+setTimeout(admLoad,2500);TR.init();
 addEventListener('hashchange',()=>{if(location.hash==='#statystyki'){clearHash();showAdminStats()}else if(location.hash==='#ranking'){clearHash();showRanking()}else if(/^#p=/.test(location.hash)){close();startDuelFromHash()}else if(/^#r=/.test(location.hash)){close();startResultFromHash()}});
 </script>
 
