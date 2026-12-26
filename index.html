@@ -672,6 +672,7 @@ body>#nyFx{z-index:25}
 
 /* v21.1 Turniej */
 #trBar{display:flex;align-items:center;gap:8px;background:#957636;color:#140e04;border-radius:10px;padding:6px 8px 6px 12px;font:600 .85rem/1.3 var(--body)}#trBar[hidden]{display:none}#trBar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-height:600px){#trBar{padding:2px 4px 2px 10px;font-size:.78rem;line-height:1.2}#trBar button{min-height:34px}}#trBar i{font-style:normal;font-weight:800}
+.trgo{min-height:44px;border:0;border-radius:8px;background:#957636;color:#140e04;font:800 1rem var(--body);cursor:pointer}
 #trBar button{flex:none;min-height:40px;min-width:72px;border:0;border-radius:8px;background:#140e04;color:#fff;font:800 .9rem var(--body);padding:6px 12px;cursor:pointer}
 .trg{color:#d9a43a}.trg svg{vertical-align:-4px}.trvs{display:flex;align-items:center;justify-content:center;gap:12px;font-size:1.15rem;text-align:center}.trvs b{flex:1;overflow-wrap:anywhere}.trvs span{color:var(--muted);font-size:.85rem}
 .trst{flex-direction:column}.trst button{font-size:1.05rem;padding:14px}
@@ -990,7 +991,7 @@ function offerKolo(){if(!canKolo())return;
 function paintLevels(){
   const play=mode!=='free', L0=play?lvl:freeLvl;
   $('lvName').innerHTML=brandT();
-  const lvTxt=duel?'Pojedynek · od: '+esc(duel.f):XM.st?'Gwiazdka':L0===3?'Niespodzianka':LV[L0].n+(play?'/3':'');
+  const lvTxt=duel?(duel.tg?'Turniej · od: ':'Pojedynek · od: ')+esc(duel.f):XM.st?'Gwiazdka':L0===3?'Niespodzianka':LV[L0].n+(play?'/3':'');
   $('bStats').hidden=mode==='day';
   const isWon=play?day.res[L0]==='won':(guesses.length&&guesses[guesses.length-1].w===answer);
   const att=done?(isWon?'Odgadnięte':'Hasło: '+answer.toUpperCase()):attemptLabel();
@@ -2433,7 +2434,7 @@ function helpGive(x){const t=store.get('sd2_day',null),my=t&&t.d===dayNo()?norm(
     catch(e){console.warn('pomoc',e);$('hGo').disabled=false;$('hGo').textContent='Wyślij podpowiedź';toast('Nie udało się wysłać. Prośba mogła zostać anulowana.',3000)}}}
 
 // ---- v19.1: zgłoszenia graczy (kolekcja reports), kosz (trash), kopia bazy, powitanie, zajęty nick
-const VER='21.1.0';
+const VER='21.1.1';
 const NICK_MSG='Ten pseudonim już gra w rankingu. Jeśli to Ty na innym urządzeniu albo w ikonie na pulpicie, przenieś wyniki: menu ☰ → Przenieś wyniki. Jeśli nie, wybierz inny pseudonim.';
 const nickKey=v=>'n-'+String(v).trim().toLowerCase().replace(/ /g,'~');
 async function nickClaim(v){try{const {F,db,uid}=await fb();const ref=F.doc(db,'nicks',nickKey(v));let d=null;
@@ -2788,7 +2789,14 @@ const TR={id:'T2027',name:'Turniej Trzech Króli',R:['R1','R2','R3'],C:['QF','SF
     const un=TR.rounds().filter(r=>{const m=TR.mine(r);return m&&m.st==='done'&&!TR.seen(r)});
     if(un.length){const r=un[un.length-1];TR.q=()=>{un.forEach(x=>TR.seen(x,1));TR.stat(r)};return}
     const c=TR.cur();if(c&&(c.send||c.play)&&!TR.snz[c.r+(c.x||0)+!!c.send+!!c.play])TR.q=()=>{const n=TR.cur();if(n&&(n.send||n.play))TR.card(n)}},
-  pump(){TR.bar();if(!TR.q||!$('ov').hidden||NY.busy()||busy||document.hidden||!$('rpop').hidden||(duel&&!done)||document.querySelector('.hint')){TR.idle=0;return}
+  // po zamknięciu karty: następna sprawa turniejowa, potem powrót do podsumowania, które karta przykryła przy starcie
+  async back(){close();await TR.queue();if(!$('ov').hidden)return;if(TR.q){const f=TR.q;TR.q=null;f()}else if(TR.bk){TR.bk=0;showStats()}},
+  // przypomnienie na górze podsumowania dnia
+  strip(sm){const c=sm&&TR.ok&&TR.cur(),el=$('trSum');if(!c||!(c.send||c.play)){if(el)el.remove();return}if(el)return;
+    const d=document.createElement('div');d.id='trSum';d.className='trbox';d.innerHTML=`<b>Turniej, ${TR.N[c.r].toLowerCase()}: Twój ruch</b><span class="sub">Rywal: ${TR.nk(c.op)}. Czas: ${TR.left(c.end-TR.now())}</span><button type="button" class="trgo">Graj</button>`;$('card').prepend(d);d.querySelector('button').onclick=()=>{const n=TR.cur();n?TR.card(n):showTour()}},
+  pump(){TR.bar();const sm=!$('ov').hidden&&!!$('card').querySelector('.daysum');
+    if(TR.q&&sm&&TR.sum&&Date.now()-TR.sum<25000&&!document.hidden&&(isWide()||!document.body.classList.contains('side-on'))){const f=TR.q;TR.q=null;TR.sum=0;TR.bk=1;$('card').scrollTop=0;f();return}
+    TR.strip(sm);if(!TR.q||!$('ov').hidden||NY.busy()||busy||document.hidden||!$('rpop').hidden||(duel&&!done)||document.querySelector('.hint')){TR.idle=0;return}
     if(++TR.idle<2)return;const f=TR.q;TR.q=null;TR.idle=0;f()},
   async refresh(){if(TR.rb)return;TR.rb=1;try{await TR.load();TR.flush();updBadge();TR.bar();await TR.queue()}catch(e){console.warn('turniej',e)}TR.rb=0},
   init(){const b=$('sTour');if(b){b.innerHTML=ic('crown',20)+'Turnieje<span class="badge" id="trBadge" hidden></span>';b.onclick=sideGo(()=>showTour())}
@@ -2803,7 +2811,7 @@ const TR={id:'T2027',name:'Turniej Trzech Króli',R:['R1','R2','R3'],C:['QF','SF
     ${c.x?`<p>W meczu był remis. Obaj gracze zgadują to samo hasło wybrane przez grę. Wygrywa mniejsza liczba prób, a przy kolejnym remisie wyższe miejsce w eliminacjach.</p>`:`<div class="dlog"><div><span>Twoje hasło dla rywala</span><b>${c.send?'do wysłania':'wysłane'}</b></div><div><span>Hasło od rywala</span><b>${c.m.da?'rozegrane':c.play?'czeka na Ciebie':'jeszcze nie przyszło'}</b></div></div>`}
     <p>Czas do: <b>${TR.till(c.end)}</b> (zostało ${TR.left(c.end-TR.now())}).${c.send?` Hasło wyślij do <b>${TR.till(TR.sd(c.r))}</b>: jeśli wyślesz je później, a rywal nie zdąży zagrać, będzie jak niewysłane.`:''}</p>
     <div class="actions trst">${c.play?`<button class="main" id="tcP">Zgaduj</button>`:''}${c.send?`<button class="${c.play?'':'main'}" id="tcS">Wyślij hasło</button>`:''}<button id="tcL">Później</button></div><button class="linkbtn" id="tcT">Tabela turnieju</button>`);
-    $('tcL').onclick=()=>{TR.snz[k]=1;close()};$('tcT').onclick=showTour;if($('tcS'))$('tcS').onclick=()=>TR.word(c);if($('tcP'))$('tcP').onclick=()=>TR.play(c)},
+    $('tcL').onclick=()=>{TR.snz[k]=1;TR.back()};$('tcT').onclick=showTour;if($('tcS'))$('tcS').onclick=()=>TR.word(c);if($('tcP'))$('tcP').onclick=()=>TR.play(c)},
   errT(e){return String(e&&e.code||'').includes('permission')?'Zapis odrzucony. Mógł minąć termin albo mecz jest już rozstrzygnięty.':'Nie udało się zapisać. Sprawdź internet i spróbuj ponownie.'},
   word(c){open(`<div class="step">${TR.name} · ${TR.N[c.r]}</div><h2>Hasło dla: ${TR.nk(c.op)}</h2><p>Wpisz 5-literowe słowo ze słownika gry. Rywal zgaduje je w 6 próbach. Wysłanego hasła nie da się zmienić.</p>
     <div class="dform"><label>Hasło (5 liter)<input id="dWord" maxlength="5" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label><p class="sub" id="dInfo">Wpisz słowo albo weź podpowiedź gry.</p></div>
@@ -2870,16 +2878,16 @@ const TR={id:'T2027',name:'Turniej Trzech Króli',R:['R1','R2','R3'],C:['QF','SF
     const gap=(x,y)=>x.w!==y.w?(x.w-y.w)+' '+(x.w-y.w===1?'wygrana':'wygrane'):(x.p-y.p)+' pkt';
     let pos='';if(!cup&&t)pos=`<div><span>Miejsce w tabeli</span><b>${i+1}. z ${rk.length}</b></div>`+(rk.length>cut?(i<cut?`<div><span>Przewaga nad ${cut+1}. miejscem</span><b>${gap(t,rk[cut])}</b></div>`:`<div><span>Do miejsca ${cut}. brakuje</span><b>${gap(rk[cut-1],t)}</b></div>`):'');
     const head=m.k==='bye'?(cup?'Awans bez gry':'Wolny los'):win?(r==='F'?'Wygrywasz turniej!':cup?'Awans! '+(r==='QF'?'Grasz w półfinale':'Grasz w finale'):'Wygrana!'):m.k==='draw'?'Remis':cup?(r==='F'?'Drugie miejsce w turnieju':'Koniec gry w pucharze'):'Porażka';
-    const vs=m.k!=='bye';
+    const vs=m.k!=='bye',brag=vs&&m.k!=='wo2',why=m.k==='n'&&m.ga.res==='won'&&m.gb.res==='won'&&m.ga.tries===m.gb.tries?`Tyle samo prób. Zdecydowały punkty: ${+m.ga.pts||0} do ${+m.gb.pts||0}.`:'';
     open(`<button class="trx" id="tsX" aria-label="Zamknij">×</button><div class="step">${TR.name} · ${TR.N[r]}</div><h2>${win?`<span class="trg">${ic(r==='F'?'crown':'trophy',24)}</span> `:''}${head}</h2>
-    ${vs?`<p class="trvs"><b>${TR.nk(me)}</b><span>kontra</span><b>${TR.nk(m.b)}</b></p>${TR.kT[m.k]?`<p class="sub">${m.k==='ff'?(win?'Walkower: rywal zrezygnował.':'Walkower: rezygnacja z meczu.'):m.k==='wo'?(win?'Walkower: rywal nie zagrał w terminie.':'Walkower: brak hasła albo gry w terminie.'):'Rozstrzygnięcie: '+TR.kT[m.k]+'.'}</p>`:''}
+    ${vs?`<p class="trvs"><b>${TR.nk(me)}</b><span>kontra</span><b>${TR.nk(m.b)}</b></p>${why?`<p class="sub">${why}</p>`:''}${TR.kT[m.k]?`<p class="sub">${m.k==='ff'?(win?'Walkower: rywal zrezygnował.':'Walkower: rezygnacja z meczu.'):m.k==='wo'?(win?'Walkower: rywal nie zagrał w terminie.':'Walkower: brak hasła albo gry w terminie.'):'Rozstrzygnięcie: '+TR.kT[m.k]+'.'}</p>`:''}
     <div class="dlog"><div><span>Twoje próby</span><b>${m.da?TR.sc(m.ga.res,m.ga.tries):'bez gry'}</b></div><div><span>Próby rywala</span><b>${m.db?TR.sc(m.gb.res,m.gb.tries):'bez gry'}</b></div>
     ${m.x?`<div><span>Dogrywka: Ty / rywal</span><b>${m.xda?TR.sc(m.xa.res,m.xa.tries):'bez gry'} / ${m.xdb?TR.sc(m.xb.res,m.xb.tries):'bez gry'}</b></div>`:''}
     <div><span>Punkty z meczu</span><b>${m.pa} pkt${(m.k==='wo'||m.k==='ff')&&win&&m.sa?' (w tym +'+TR.BON+' za walkower)':''}</b></div>`:'<p>W tej rundzie nie masz rywala. Dostajesz wygraną bez gry.</p><div class="dlog">'}
     <div><span>Bilans: wygrane – porażki${d?' – remisy':''}</span><b>${w} – ${l}${d?' – '+d:''}</b></div>${pos}</div>
-    ${vs?'<div id="tsB"></div>':''}<div class="actions"><button class="main" id="aXtr"><span style="font-weight:800">𝕏</span> Pochwal się na X</button><button id="tsT">Tabela</button></div>`);
-    $('tsX').onclick=()=>{if(duel&&duel.tg)setMode('day');else close()};$('tsT').onclick=()=>{if(duel&&duel.tg)setMode('day');showTour()};
-    $('aXtr').onclick=()=>{const op=(TR.doc.p||{})[m.b]||'';xGo(`${TR.name} w Literiadzie, ${TR.N[r].toLowerCase()}:\n${head}${vs?' Rywal: '+op+'.':''}\n${vs&&m.da&&m.db?'Moje próby: '+(m.ga.res==='won'?m.ga.tries:'X')+'/6, rywal: '+(m.gb.res==='won'?m.gb.tries:'X')+'/6\n':''}Bilans: ${w}–${l}${!cup&&t?', miejsce '+(i+1)+'. z '+rk.length:''}\nhttps://literiada.github.io/ @Literiada`)};
+    ${vs?'<div id="tsB"></div>':''}<div class="actions">${brag?'<button class="main" id="aXtr"><span style="font-weight:800">𝕏</span> Pochwal się na X</button>':''}<button id="tsT">Tabela</button></div>`);
+    $('tsX').onclick=()=>{if(duel&&duel.tg)setMode('day');TR.back()};$('tsT').onclick=()=>{if(duel&&duel.tg)setMode('day');showTour()};
+    if($('aXtr'))$('aXtr').onclick=()=>{const op=(TR.doc.p||{})[m.b]||'';xGo(`${TR.name} w Literiadzie, ${TR.N[r].toLowerCase()}:\n${head}${vs?' Rywal: '+op+'.':''}\n${vs&&m.da&&m.db?'Moje próby: '+(m.ga.res==='won'?m.ga.tries:'X')+'/6, rywal: '+(m.gb.res==='won'?m.gb.tries:'X')+'/6\n':''}Bilans: ${w}–${l}${!cup&&t?', miejsce '+(i+1)+'. z '+rk.length:''}\nhttps://literiada.github.io/ @Literiada`)};
     if(vs&&$('tsB'))TR.boards($('tsB'),r,me,m.b,m.x)},
   // ---- tabela, drabinka, archiwum
   tabH(rows,P,cut,wd){return `<div class="trt"><div class="h"><span></span><span>Gracz</span><span>W–P–R</span><span>Pkt</span></div>${rows.map((t,i)=>`<div class="${t.u===FBUID?'me ':''}${rows.length>cut&&i===cut-1?'cut':''}"><span>${i+1}</span><span class="n">${esc(P[t.u]||'?')}${wd&&wd(t.u)?' <small>(wycofanie)</small>':''}</span><span>${t.w}–${t.l}–${t.d}</span><b>${t.p}</b></div>`).join('')}</div>`},
@@ -3063,7 +3071,7 @@ else if(store.get('sd2_moved',0))showMoved();
 else if(store.get('sd2_ver','')!==VER&&nvMM(store.get('sd2_ver',''))!==nvMM(VER)&&Object.keys(store.get('sd2_hist',{})).length){store.set('sd2_ver',VER);showNews()}
 else if(NY.due()){store.set('sd2_ny',1);NY.card()}else if(s26Due()){store.set('sd2_s26n',todayKey());showS26()}
 else if(wsDue()&&Object.keys(store.get('sd2_hist',{})).length){const k=wsDue();store.set('sd2_ws_seen',todayKey());showWordCard(k)}
-else if(done3(day)&&lvl!==3)showStats();
+else if(done3(day)&&lvl!==3){showStats();TR.sum=Date.now()}
 else setTimeout(menuHint,800);
 setTimeout(greet,900);setTimeout(repNotify,6000);
 if(store.get('sd2_nick',''))setTimeout(rankSync,3000);
