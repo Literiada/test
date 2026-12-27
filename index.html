@@ -677,11 +677,12 @@ body>#nyFx{z-index:25}
 .trg{color:#d9a43a}.trg svg{vertical-align:-4px}.trvs{display:flex;align-items:center;justify-content:center;gap:12px;font-size:1.15rem;text-align:center}.trvs b{flex:1;overflow-wrap:anywhere}.trvs span{color:var(--muted);font-size:.85rem}
 .trst{flex-direction:column}.trst button{font-size:1.05rem;padding:14px}
 .trx{align-self:flex-end;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--key);color:var(--keyink);font:800 1.4rem var(--body);cursor:pointer;margin-bottom:-52px;z-index:1}
+.rlist .nk.trk{display:flex;flex-direction:column;white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.3}.trk small{font-weight:400;font-size:.8rem;opacity:.9}
 .trbox{overflow-wrap:anywhere;display:flex;flex-direction:column;gap:8px;border:2px solid #957636;border-radius:12px;padding:12px}
 .trt{font-size:.95rem}.trt>div{display:grid;grid-template-columns:26px minmax(0,1fr) 64px 48px;gap:6px;padding:7px 6px;border-bottom:1px solid var(--line);align-items:center}.trt>div>:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}.trt .h{color:var(--muted);font-size:.78rem}.trt .me{background:#95763640;border-radius:6px;font-weight:800}.trt .cut{border-bottom:3px solid #957636}.trt .n{overflow-wrap:anywhere}
 .trh{margin-top:4px}.trm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:6px}.trm>span{overflow-wrap:anywhere}.trm>span:nth-child(3){text-align:right}.trm>b{text-align:center;font-variant-numeric:tabular-nums}.trm>b small{display:block;font-weight:400;color:var(--muted);font-size:.75rem}.trm .w{font-weight:800;color:#d9a43a}:root[data-theme="light"] .trm .w,:root[data-theme="light"] .trg{color:#7d5a10}
 .trm[data-tb]{cursor:pointer}.trbx{grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px}.trbx[hidden]{display:none}.trbs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.trb{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}.trb .mini{margin-top:2px}.trb .mini i{width:clamp(22px,7.5vw,30px);height:clamp(22px,7.5vw,30px)}.trw{text-transform:uppercase;letter-spacing:.05em;color:var(--ink)}
-.trc{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px;border:2px solid #957636;border-radius:12px}.trc b{font:800 1.6rem var(--display);overflow-wrap:anywhere}.trc small{color:var(--muted)}.trbs+.sub{margin-top:8px}.tra{display:flex;flex-direction:column;gap:12px}.card details>summary{cursor:pointer;font-weight:700;padding:8px 0;min-height:24px}.card details p{margin:6px 0}
+.trc{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px;border:2px solid #957636;border-radius:12px}.trc b{font:800 1.6rem var(--display);overflow-wrap:anywhere}.trc small{color:var(--muted)}.trbs+.sub{margin-top:8px}.tra{display:flex;flex-direction:column;gap:12px}.card details>summary::-webkit-details-marker{display:none}.card details>summary::after{content:'\25BE';color:#d9a43a;font-size:1.3em;line-height:1}.card details[open]>summary::after{content:'\25B4'}.card details>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);cursor:pointer;font-weight:700;padding:8px 0;min-height:24px}.card details p{margin:6px 0}
 
 </style>
 
@@ -1972,7 +1973,7 @@ function rankVal(r,tab){if(tab==='s6'||tab==='s7')return SZ.val(r,tab);if(tab===
   const [a,b]=rankRange(tab);let lv=0;const d=r.days||{};for(const x in d){const t=keyToUTC(x);if(t>=a&&t<=b)lv+=+d[x]||0}return Math.max(nv,lv)}
 function myVal(tab){if(tab==='s6'||tab==='s7')return SZ.mine(tab);const h=store.get('sd2_hist',{});if(tab==='a')return Math.round(sumRange(h,0,9e15));const [a,b]=rankRange(tab);return Math.round(sumRange(h,a,b))}
 function rankHTML(){const tab=RK.tab,nick=store.get('sd2_nick','');
-  const tabs=[['d','Dziś'],['w','Tydzień'],['m',new Date(keyToUTC(todayKey())).toLocaleDateString('pl-PL',{month:'long',timeZone:'UTC'})],...(SZ.closed()?[['s7','Sezon 2027']]:[]),['s6','Sezon 2026'],['a','Łącznie'],['p','Pojedynki']].map(([k,l])=>`<button data-rt="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')
+  const tabs=[['d','Dziś'],['w','Tydzień'],['m',new Date(keyToUTC(todayKey())).toLocaleDateString('pl-PL',{month:'long',timeZone:'UTC'})],...(SZ.closed()?[['s7','Sezon 2027']]:[]),['s6','Sezon 2026'],['a','Łącznie'],['t','Turniej'],['p','Pojedynki']].map(([k,l])=>`<button data-rt="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')
     +'</div><div class="rtabs k2">'+[['fs',ic('bulb',13)+' Sigmy'],['pk',ic('hglass',13)+' Prokrastynatorzy'],['sn',ic('target',13)+' Snajperzy'],['sp',ic('swords',13)+' Sparingi']].map(([k,l])=>`<button data-rt="${k}" aria-pressed="${tab===k}">${l}</button>`).join('');
   if(tab==='h')return rankHomeHTML();
   const isK=KL_ALL.includes(tab),kp=RK.kp||'a';
@@ -1989,6 +1990,7 @@ function rankHTML(){const tab=RK.tab,nick=store.get('sd2_nick','');
       +xBar('k_'+tab+'_'+kp)
       +`<p class="sub">Tytuły: ${KL[tab].t.map((t,i)=>esc(t)+' ('+(KL[tab].prog||KL_PROG)[i]+(KL[tab].unit?' pkt':'')+')').join(' → ')}${nick?' · Ty: <b>'+myN+u+'</b>'+(klTitle(tab,myN)?', '+esc(klTitle(tab,myN)):''):''}</p>`;
   }
+  else if(tab==='t')body=TR.rankH();
   else if(tab==='p'){
     const line=d=>`<div><span><b>${esc(d.sn)}</b>${admB(d.su)} ${d.res==='won'?'odgadł(a)':'nie odgadł(a)'} zagadki od <b>${esc(d.an)}</b>${admB(d.au)}</span><span style="white-space:nowrap">${d.res==='won'?d.tries+'. próba · '+d.pts+' pkt':'—'}${ADM.me&&d.id?`<button class="admx" data-dd="${esc(d.id)}" title="Usuń wpis" aria-label="Usuń wpis">${ic('trash',14)}</button>`:''}</span></div>`;
     const mine=(RK.mine||[]).sort((a,b)=>b.ts-a.ts).slice(0,20);
@@ -2006,9 +2008,10 @@ function rankHTML(){const tab=RK.tab,nick=store.get('sd2_nick','');
   }
   const join=nick?`<p class="sub">Grasz jako <b>${esc(nick)}</b>. <button class="linkbtn" id="rNick" style="padding:0">Zmień nick</button> · <button class="linkbtn" id="rOut" style="padding:0">Usuń mnie z rankingu</button></p>`
     :`<div class="rjoin"><b>Dołącz do rankingu</b><span style="font-size:.85rem">Wpisz pseudonim, który zobaczą inni gracze. Bez maila i hasła, zapisujemy tylko pseudonim i punkty.</span><input id="rIn" maxlength="20" placeholder="np. Radek z Pręgowa" autocomplete="off"><button id="rJoin">Dołącz</button><span class="dbad" id="rErr" hidden></span></div>`;
-  return `<div class="step">Ranking</div><h2>${ic('trophy',24)} Ranking graczy</h2><button class="linkbtn" id="rHome" style="padding:0 0 6px">${ic('back',14)} Ranking dnia</button>${join}<div class="${isK?'rk-'+tab:''}"><div class="rtabs">${tabs}</div>${body}</div>${nick&&tab!=='p'&&!isK?'<p class="sub">Przycisk „Wyzwij” wysyła graczowi Twoje hasło do odgadnięcia. Jedno wyzwanie dziennie do tej samej osoby.</p><p class="sub">'+HI+' to licznik pomocy udzielonych innym graczom. Świecąca ikona oznacza, że ten gracz odgadł dziś Twój bieżący poziom: dotknij jej, żeby poprosić go o jedną literę.</p>':''}<div class="actions"><button id="aClose">Zamknij</button></div><p class="sub">Link do rankingu: literiada.github.io/#ranking</p>`}
+  return `<div class="step">Ranking</div><h2>${ic('trophy',24)} Ranking graczy</h2><button class="linkbtn" id="rHome" style="padding:0 0 6px">${ic('back',14)} Ranking dnia</button>${join}<div class="${isK?'rk-'+tab:''}"><div class="rtabs">${tabs}</div>${body}</div>${nick&&tab!=='p'&&tab!=='t'&&!isK?'<p class="sub">Przycisk „Wyzwij” wysyła graczowi Twoje hasło do odgadnięcia. Jedno wyzwanie dziennie do tej samej osoby.</p><p class="sub">'+HI+' to licznik pomocy udzielonych innym graczom. Świecąca ikona oznacza, że ten gracz odgadł dziś Twój bieżący poziom: dotknij jej, żeby poprosić go o jedną literę.</p>':''}<div class="actions"><button id="aClose">Zamknij</button></div><p class="sub">Link do rankingu: literiada.github.io/#ranking</p>`}
 function rankBind(){document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{RK.tab=b.dataset.rt;rankLoad()});
   document.querySelectorAll('[data-xb]').forEach(b=>b.onclick=()=>xGo(xFor(b.dataset.xb)));
+  if($('rTour'))$('rTour').onclick=()=>showTour();
   if($('rAll'))$('rAll').onclick=()=>{RK.tab=SZ.closed()?'s7':'d';rankLoad()};
   if($('rWsW'))$('rWsW').onclick=()=>showWordCard('w');if($('rWsM'))$('rWsM').onclick=()=>showWordCard('m');
   if($('rHome'))$('rHome').onclick=()=>{RK.tab='h';rankLoad()};
@@ -2035,7 +2038,8 @@ async function rankLoad(force){const tab=RK.tab,c=RK.cache[tab];await admLoad();
   if(!force&&c&&Date.now()-c.ts<180000){RK.rows=c.rows;RK.mePos=c.mePos;if(tab==='h')RK.krows=c.krows;if(tab==='p'){RK.duels=c.duels;RK.mine=c.mine}RK.err=null;rankDraw();return}
   RK.rows=null;RK.err=null;rankDraw();
   try{const {F,db,uid}=await fb();const col=F.collection(db,'players');let rows=[],duels=null,mine=null,mePos=null;
-    if(KL_ALL.includes(tab)){rows=dedupPrev(await klasDocs(F,db))}
+    if(tab==='t'){await TR.sync();await TR.load(true)}
+    else if(KL_ALL.includes(tab)){rows=dedupPrev(await klasDocs(F,db))}
     else if(tab==='h'){const [ps,ks]=await Promise.all([F.getDocs(F.query(col,F.limit(500))),klasDocs(F,db)]);
       rows=dedupPrev(ps.docs.map(d=>Object.assign({id:d.id},d.data())));RK.krows=dedupPrev(ks)}
     else if(tab==='p'){const [ds,ms]=await Promise.all([F.getDocs(F.query(F.collection(db,'duels'),F.orderBy('ts','desc'),F.limit(30))),F.getDocs(F.query(F.collection(db,'duels'),F.where('au','==',uid),F.limit(40)))]);
@@ -2434,7 +2438,7 @@ function helpGive(x){const t=store.get('sd2_day',null),my=t&&t.d===dayNo()?norm(
     catch(e){console.warn('pomoc',e);$('hGo').disabled=false;$('hGo').textContent='Wyślij podpowiedź';toast('Nie udało się wysłać. Prośba mogła zostać anulowana.',3000)}}}
 
 // ---- v19.1: zgłoszenia graczy (kolekcja reports), kosz (trash), kopia bazy, powitanie, zajęty nick
-const VER='21.1.1';
+const VER='21.1.2';
 const NICK_MSG='Ten pseudonim już gra w rankingu. Jeśli to Ty na innym urządzeniu albo w ikonie na pulpicie, przenieś wyniki: menu ☰ → Przenieś wyniki. Jeśli nie, wybierz inny pseudonim.';
 const nickKey=v=>'n-'+String(v).trim().toLowerCase().replace(/ /g,'~');
 async function nickClaim(v){try{const {F,db,uid}=await fb();const ref=F.doc(db,'nicks',nickKey(v));let d=null;
@@ -2739,6 +2743,16 @@ const TR={id:'T2027',name:'Turniej Trzech Króli',R:['R1','R2','R3'],C:['QF','SF
   table(){const T={};(TR.doc.ord||Object.keys(TR.doc.p)).forEach((u,i)=>T[u]={u,i,w:0,l:0,d:0,p:0});
     for(const r of TR.R)for(const m of TR.ms_(r)){if(m.st!=='done')continue;for(const [u,p] of [[m.a,m.pa],[m.b,m.pb]]){const t=T[u];if(!t)continue;t.p+=p;if(m.w===u)t.w++;else if(m.k==='draw')t.d++;else t.l++}}
     return Object.values(T).sort((x,y)=>y.w-x.w||y.p-x.p||x.i-y.i)},
+  // zakładka „Turniej” w Rankingu graczy: dorobek z całego turnieju razem z pucharem
+  rank(){const D=TR.doc;if(!D)return [];const L=[...TR.R,...TR.C].filter(r=>D.fin?((D.arch||{}).m||{})[r]:(D.r||{})[r]),T={},lv={QF:1,SF:2,F:3};
+    (D.ord||Object.keys(D.p)).forEach((u,i)=>T[u]={u,i,w:0,l:0,d:0,p:0,c:0,s:''});
+    for(const r of L)for(const m of D.fin?D.arch.m[r]:TR.ms_(r))for(const [u,p] of [[m.a,m.pa],[m.b,m.pb]]){const t=T[u];if(!t)continue;if(lv[r]){t.c=lv[r];t.s=TR.N[r]}
+      if(!D.fin&&m.st!=='done')continue;t.p+=+p||0;if(m.w===u)t.w++;else if(m.k==='draw')t.d++;else t.l++;if(r==='F'&&m.w===u){t.c=4;t.s='Zwycięstwo w turnieju'}}
+    return Object.values(T).sort((x,y)=>y.c-x.c||y.w-x.w||y.p-x.p||x.i-y.i)},
+  rankH(){const D=TR.doc;if(!D)return `<p>Turniej Trzech Króli trwa od 1 do 14 stycznia 2027. Ranking pojawi się tutaj po losowaniu, 31.12 o 20:00.</p><div class="actions"><button id="rTour">Zasady i zapisy</button></div>`;
+    const L=TR.rank(),i=L.findIndex(t=>t.u===FBUID);
+    return `<p class="sub">Dorobek z całego turnieju, razem z pucharem. ${D.fin?'Punkty są już doliczone do Sezonu 2027 i Łącznie.':'Po finale punkty dopiszą się do Sezonu 2027 i Łącznie.'}</p><div class="rlist">${L.map((t,k)=>`<div class="${t.u===FBUID?'me':''}"><span class="pos">${k<3&&(t.w||t.p)?medal(['gold','silver','bronze'][k],22):k+1}</span><span class="nk trk"><b>${TR.nk(t.u)}</b><small>wygrane ${t.w}, porażki ${t.l}${t.d?', remisy '+t.d:''}${t.s?' · '+t.s:''}</small></span><span class="pt">${t.p} pkt</span></div>`).join('')}</div>
+    <p class="sub">Kolejność: etap pucharu, potem wygrane, potem punkty. Graczy w turnieju: ${L.length}${i>=0?' · Twoje miejsce: <b>'+(i+1)+'</b>':''}. O awansie do pucharu decyduje tabela eliminacji.</p><div class="actions"><button id="rTour">Mecze i tabela eliminacji</button></div>`},
   total(){const o={};for(const r of TR.rounds())for(const m of TR.ms_(r)){if(m.st!=='done')continue;if(m.a)o[m.a]=(o[m.a]||0)+m.pa;if(m.b)o[m.b]=(o[m.b]||0)+m.pb}return o},
   cut(){const n=Object.keys(TR.doc.p).length;return n>=8?8:n>=4?4:2},
   // ---- etapy
@@ -2900,7 +2914,7 @@ const TR={id:'T2027',name:'Turniej Trzech Króli',R:['R1','R2','R3'],C:['QF','SF
     return `<div class="tra"><div class="trc"><span class="trg">${ic('crown',34)}</span><b>${A.ch?nn(A.ch):'Bez zwycięzcy'}</b><small>${esc(d.n||TR.name)}</small></div>
     <div class="dlog">${A.ch?`<div><span>1. miejsce</span><b>${nn(A.ch)}</b></div>`:''}${A.sec?`<div><span>2. miejsce</span><b>${nn(A.sec)}</b></div>`:''}${(A.th||[]).length?`<div><span>3. miejsce</span><b>${A.th.map(nn).join(', ')}</b></div>`:''}</div>
     <p class="sub">Dotknij meczu, żeby zobaczyć hasła i tablice obu graczy.</p>${TR.bra(A.m,P,id)}
-    <details><summary>Tabela eliminacji</summary>${TR.tabH(A.tab,P,(d.sd||[]).length||8)}</details>
+    <details open><summary>Tabela eliminacji</summary>${TR.tabH(A.tab,P,(d.sd||[]).length||8)}</details>
     ${TR.R.filter(r=>A.m[r]).map(r=>`<details><summary>${TR.N[r]}</summary>${A.m[r].map((m,i)=>TR.row(m,P,m.a&&m.b?id+'|'+r+'|'+i:'')).join('')}</details>`).join('')}</div>`},
   bindB(D){document.querySelectorAll('[data-tb]').forEach(e=>{const f=ev=>{if(ev.target.closest('.trbx'))return;const [id,r,i]=e.dataset.tb.split('|'),d=D[id],m=d.arch.m[r][+i],bx=e.querySelector('.trbx');bx.hidden=!bx.hidden;e.setAttribute('aria-expanded',String(!bx.hidden));if(!bx.hidden&&!bx.innerHTML)TR.boards(bx,r,m.a,m.b,m.k==='x'||m.k==='xs',d.p,id)};e.onclick=f;e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();f(ev)}}})},
   rules(){return `<details><summary>Zasady turnieju</summary><p>Grają osoby z co najmniej 1 pkt w Sezonie 2026. Losowanie 31.12 o 20:00.</p>
